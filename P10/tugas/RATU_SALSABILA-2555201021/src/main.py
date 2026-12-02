@@ -1,4 +1,4 @@
-"""Program utama praktikum P09: Abstraksi."""
+"""Program utama praktikum P10: Eksepsi dan Penanganan Kegagalan."""
 
 from src.format_nilai import sebagai_teks
 from src.model.daftar_harga import DaftarHarga
@@ -9,7 +9,7 @@ from src.ui.perintah_konsol import PerintahKonsol
 
 
 def main() -> None:
-    """Menampilkan demonstrasi abstraksi dan perintah konsol."""
+    """Menampilkan demonstrasi program SIPALA P10."""
     alat: list[Traktor | PompaAir | Perontok] = [
         Traktor("TR-01", "Traktor Roda Dua", 150_000, 8),
         PompaAir("PA-01", "Pompa Air", 75_000, 600),
@@ -19,7 +19,7 @@ def main() -> None:
     daftar = DaftarHarga(alat)
     konsol = PerintahKonsol(daftar)
 
-    print("=== DEMONSTRASI PBO P09 ===")
+    print("=== DEMONSTRASI PBO P10 ===")
     print("\nJumlah alat:", daftar.jumlah_alat)
 
     print("\n--- DAFTAR HARGA SEWA ---")
