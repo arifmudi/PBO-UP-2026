@@ -1,16 +1,17 @@
 
 import pytest
 from src.laporan.penyusun_laporan import PenyusunLaporan
+from src.model.pegawai import Pegawai
 from src.model.pegawai_harian import PegawaiHarian
 from src.model.pegawai_kontrak import PegawaiKontrak
 from src.model.pegawai_tetap import PegawaiTetap
 
 
 def buat_laporan() -> PenyusunLaporan:
-    pegawai = [
-        PegawaiHarian("Budi", 100000, 20),
-        PegawaiKontrak("Andi", 2500000, 500000),
-        PegawaiTetap("Siti", 4000000, 750000),
+    pegawai: list[Pegawai] = [
+        PegawaiHarian("Budi", 100_000, 20),
+        PegawaiKontrak("Andi", 2_500_000, 500_000),
+        PegawaiTetap("Siti", 4_000_000, 750_000),
     ]
     return PenyusunLaporan(pegawai)
 
@@ -18,22 +19,25 @@ def buat_laporan() -> PenyusunLaporan:
 def test_rekap_penghasilan() -> None:
     laporan = buat_laporan()
     assert laporan.rekap_penghasilan() == [
-        ("Budi", 2000000),
-        ("Andi", 3000000),
-        ("Siti", 4750000),
+        ("Budi", 2_000_000),
+        ("Andi", 3_000_000),
+        ("Siti", 4_750_000),
     ]
 
 
 def test_penghasilan_tertinggi() -> None:
-    assert buat_laporan().penghasilan_tertinggi() == ("Siti", 4750000)
+    laporan = buat_laporan()
+    assert laporan.penghasilan_tertinggi() == ("Siti", 4_750_000)
 
 
 def test_penghasilan_terendah() -> None:
-    assert buat_laporan().penghasilan_terendah() == ("Budi", 2000000)
+    laporan = buat_laporan()
+    assert laporan.penghasilan_terendah() == ("Budi", 2_000_000)
 
 
 def test_total_penghasilan() -> None:
-    assert buat_laporan().total_penghasilan() == 9750000
+    laporan = buat_laporan()
+    assert laporan.total_penghasilan() == 9_750_000
 
 
 def test_pegawai_jenis_baru_tanpa_pewarisan() -> None:
@@ -41,33 +45,36 @@ def test_pegawai_jenis_baru_tanpa_pewarisan() -> None:
         nama = "Reyhan"
 
         def hitung_penghasilan(self) -> int:
-            return 3500000
+            return 3_500_000
 
     laporan = PenyusunLaporan([PegawaiLepas()])
-    assert laporan.rekap_penghasilan() == [("Reyhan", 3500000)]
-    assert laporan.total_penghasilan() == 3500000
+    assert laporan.rekap_penghasilan() == [("Reyhan", 3_500_000)]
+    assert laporan.total_penghasilan() == 3_500_000
 
 
-def test_daftar_pegawai_kosong_ditolak() -> None:
+def test_daftar_kosong_menghasilkan_error() -> None:
     with pytest.raises(ValueError):
         PenyusunLaporan([])
 
 
-def test_laporan_menerima_satu_pegawai() -> None:
-    laporan = PenyusunLaporan([PegawaiHarian("Budi", 100000, 10)])
-    assert laporan.rekap_penghasilan() == [("Budi", 1000000)]
+def test_laporan_dengan_satu_pegawai() -> None:
+    pegawai: list[Pegawai] = [
+        PegawaiHarian("Budi", 100_000, 10)
+    ]
+    laporan = PenyusunLaporan(pegawai)
+    assert laporan.total_penghasilan() == 1_000_000
 
 
-def test_laporan_menerima_tuple_pegawai() -> None:
+def test_menerima_tuple_pegawai() -> None:
     pegawai = (
-        PegawaiHarian("Budi", 100000, 10),
-        PegawaiKontrak("Andi", 2000000, 500000),
+        PegawaiHarian("Budi", 100_000, 10),
+        PegawaiTetap("Siti", 3_000_000, 500_000),
     )
     laporan = PenyusunLaporan(pegawai)
-    assert laporan.total_penghasilan() == 3500000
+    assert laporan.daftar_pegawai == list(pegawai)
 
 
-def test_daftar_pegawai_mengembalikan_salinan() -> None:
+def test_daftar_pegawai_merupakan_salinan() -> None:
     laporan = buat_laporan()
     daftar = laporan.daftar_pegawai
     daftar.clear()
@@ -75,28 +82,30 @@ def test_daftar_pegawai_mengembalikan_salinan() -> None:
 
 
 def test_daftar_awal_tidak_berubah() -> None:
-    pegawai = [PegawaiHarian("Budi", 100000, 10)]
+    pegawai: list[Pegawai] = [
+        PegawaiHarian("Budi", 100_000, 10)
+    ]
     laporan = PenyusunLaporan(pegawai)
-    pegawai.append(PegawaiTetap("Siti", 3000000, 500000))
+    pegawai.append(PegawaiTetap("Siti", 3_000_000, 500_000))
     assert len(laporan.daftar_pegawai) == 1
 
 
-def test_penghasilan_tertinggi_dengan_satu_pegawai() -> None:
-    laporan = PenyusunLaporan([PegawaiKontrak("Andi", 2000000, 500000)])
-    assert laporan.penghasilan_tertinggi() == ("Andi", 2500000)
+def test_penghasilan_tertinggi_satu_pegawai() -> None:
+    laporan = PenyusunLaporan([
+        PegawaiHarian("Budi", 100_000, 10)
+    ])
+    assert laporan.penghasilan_tertinggi() == ("Budi", 1_000_000)
 
 
-def test_penghasilan_terendah_dengan_satu_pegawai() -> None:
-    laporan = PenyusunLaporan([PegawaiKontrak("Andi", 2000000, 500000)])
-    assert laporan.penghasilan_terendah() == ("Andi", 2500000)
+def test_penghasilan_terendah_satu_pegawai() -> None:
+    laporan = PenyusunLaporan([
+        PegawaiHarian("Budi", 100_000, 10)
+    ])
+    assert laporan.penghasilan_terendah() == ("Budi", 1_000_000)
 
 
-def test_duck_typing_menerima_jenis_pegawai_baru() -> None:
-    class PegawaiMagang:
-        nama = "Dina"
-
-        def hitung_penghasilan(self) -> int:
-            return 1500000
-
-    laporan = PenyusunLaporan([PegawaiMagang()])
-    assert laporan.rekap_penghasilan() == [("Dina", 1500000)]
+def test_daftar_pegawai_tidak_bisa_diubah_dari_luar() -> None:
+    laporan = buat_laporan()
+    daftar = laporan.daftar_pegawai
+    daftar.pop()
+    assert len(laporan.daftar_pegawai) == 3
