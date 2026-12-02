@@ -128,15 +128,14 @@ def test_dua_cabang_dapat_dipisahkan_saat_ditangkap() -> None:
     sewa = Sewa("SW-001", buat_penyewa())
     sewa.ubah_status(StatusSewa.SELESAI)
 
-    try:
+    with pytest.raises(AturanUsahaDilanggar) as hasil:
         sewa.tambah_alat(
             Traktor("TR-01", "Traktor", 150_000, 8),
             3,
         )
-    except DataTidakValid:
-        pytest.fail("seharusnya bukan galat data")
-    except AturanUsahaDilanggar as galat:
-        assert "tidak dapat ditambah alat" in str(galat)
+
+    assert not isinstance(hasil.value, DataTidakValid)
+    assert "tidak dapat ditambah alat" in str(hasil.value)
 
 
 def test_transaksi_gagal_dibatalkan_seluruhnya() -> None:
