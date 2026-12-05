@@ -11,6 +11,7 @@ class Kios:
     HARGA_MAKSIMUM: Final[int] = 100_000_000
     MARGIN_MINIMUM_PERSEN: Final[int] = 10
     PEMISAH_BARIS: Final[str] = ";"
+    JUMLAH_BAGIAN_CSV: Final[int] = 4
 
     _jumlah_terdaftar: int = 0
 
@@ -84,11 +85,11 @@ class Kios:
         return cls._jumlah_terdaftar
 
     @classmethod
-    def dari_baris_csv(cls, baris: str) -> "Kios":
+    def dari_baris_csv(cls, baris: str) -> Kios:
         """Membuat produk dari baris kode;nama;harga_beli;harga_jual."""
         bagian = baris.strip().split(cls.PEMISAH_BARIS)
 
-        if len(bagian) != 4:
+        if len(bagian) != cls.JUMLAH_BAGIAN_CSV:
             raise ValueError(
                 f"baris harus berisi 4 bagian, diterima {len(bagian)}"
             )
@@ -114,3 +115,4 @@ class Kios:
             f"{self._nama:<25} "
             f"{self.format_rupiah(self._harga_jual):>15}"
         )
+

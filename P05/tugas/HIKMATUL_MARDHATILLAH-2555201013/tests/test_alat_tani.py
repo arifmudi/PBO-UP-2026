@@ -1,5 +1,6 @@
 """Pengujian untuk kelas AlatTani."""
 
+import pytest
 from src.model.alat_tani import AlatTani
 
 
@@ -23,7 +24,6 @@ def test_biaya_sewa_satu_hari() -> None:
     assert alat.biaya_sewa(1) == 75000
 
 
-import pytest
 
 
 def test_kode_bersifat_baca_saja() -> None:

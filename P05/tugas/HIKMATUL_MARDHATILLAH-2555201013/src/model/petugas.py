@@ -1,9 +1,12 @@
 
 """Model domain: petugas UPJA."""
 
+from typing import Final
+
 
 class Petugas:
     """Mewakili petugas yang mengurus penyewaan alat pertanian."""
+    PANJANG_TELEPON_MINIMUM: Final[int] = 10
 
     def __init__(
         self,
@@ -56,7 +59,7 @@ class Petugas:
             return
 
         bersih = nilai.replace("-", "").replace(" ", "")
-        if not bersih.isdigit() or len(bersih) < 10:
+        if not bersih.isdigit() or len(bersih) < self.PANJANG_TELEPON_MINIMUM:
             raise ValueError(
                 f"nomor telepon tidak sah, diterima '{nilai}'"
             )
@@ -72,3 +75,5 @@ class Petugas:
         if self._telepon == "-":
             return f"{self._nama} belum mencantumkan nomor telepon"
         return f"{self._nama} dapat dihubungi di {self._telepon}"
+
+
