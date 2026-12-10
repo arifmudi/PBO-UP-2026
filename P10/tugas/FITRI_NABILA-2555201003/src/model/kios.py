@@ -1,3 +1,4 @@
+
 """Model produk untuk kios hasil pertanian."""
 
 from __future__ import annotations
@@ -6,7 +7,13 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Final
 
-from src.model.galat import BarisPendataanRusak, DataTidakValid
+from src.model.galat_kios import (
+    BarisPendataanKiosTidakValid,
+    DataKiosTidakValid,
+    HargaProdukTidakValid,
+    KodeProdukTidakValid,
+    StokProdukTidakValid,
+)
 
 
 class Kios:
@@ -42,17 +49,17 @@ class Kios:
     def _validasi_identitas(kode: str, nama: str) -> tuple[str, str]:
         """Memvalidasi dan membersihkan kode serta nama produk."""
         if not isinstance(kode, str):
-            raise DataTidakValid("Kode produk harus berupa teks.")
+            raise KodeProdukTidakValid("Kode produk harus berupa teks.")
         if not isinstance(nama, str):
-            raise DataTidakValid("Nama produk harus berupa teks.")
+            raise KodeProdukTidakValid("Nama produk harus berupa teks.")
 
         kode_bersih = kode.strip()
         nama_bersih = nama.strip()
 
         if not kode_bersih:
-            raise DataTidakValid("Kode produk tidak boleh kosong.")
+            raise KodeProdukTidakValid("Kode produk tidak boleh kosong.")
         if not nama_bersih:
-            raise DataTidakValid("Nama produk tidak boleh kosong.")
+            raise KodeProdukTidakValid("Nama produk tidak boleh kosong.")
 
         return kode_bersih, nama_bersih
 
@@ -64,21 +71,21 @@ class Kios:
     ) -> None:
         """Memvalidasi tipe dan aturan nilai angka produk."""
         if not isinstance(harga_modal, int) or isinstance(harga_modal, bool):
-            raise DataTidakValid("Harga modal harus berupa angka bulat.")
+            raise HargaProdukTidakValid("Harga modal harus berupa angka bulat.")
         if not isinstance(harga_jual, int) or isinstance(harga_jual, bool):
-            raise DataTidakValid("Harga jual harus berupa angka bulat.")
+            raise HargaProdukTidakValid("Harga jual harus berupa angka bulat.")
         if not isinstance(stok, int) or isinstance(stok, bool):
-            raise DataTidakValid("Stok harus berupa angka bulat.")
+            raise StokProdukTidakValid("Stok harus berupa angka bulat.")
 
         if harga_modal <= 0:
-            raise DataTidakValid("Harga modal harus lebih dari 0.")
+            raise HargaProdukTidakValid("Harga modal harus lebih dari 0.")
         if not Kios.harga_jual_wajar(harga_modal, harga_jual):
-            raise DataTidakValid(
+            raise HargaProdukTidakValid(
                 f"Harga jual harus minimal memiliki margin "
                 f"{Kios.MARGIN_MINIMUM}% dari harga modal."
             )
         if stok < Kios.STOK_MINIMUM:
-            raise DataTidakValid("Stok tidak boleh kurang dari 0.")
+            raise StokProdukTidakValid("Stok tidak boleh kurang dari 0.")
 
     @property
     def kode(self) -> str:
@@ -103,9 +110,13 @@ class Kios:
     def tambah_stok(self, jumlah: int) -> None:
         """Menambahkan stok produk."""
         if not isinstance(jumlah, int) or isinstance(jumlah, bool):
-            raise DataTidakValid("Jumlah penambahan stok harus berupa angka bulat.")
+            raise StokProdukTidakValid(
+                "Jumlah penambahan stok harus berupa angka bulat."
+            )
         if jumlah <= 0:
-            raise DataTidakValid("Jumlah penambahan stok harus lebih dari 0.")
+            raise StokProdukTidakValid(
+                "Jumlah penambahan stok harus lebih dari 0."
+            )
 
         self._stok += jumlah
 
@@ -137,12 +148,14 @@ class Kios:
     def dari_baris_csv(cls, baris: str) -> Kios:
         """Membuat objek dari baris teks dengan pemisah titik koma."""
         if not isinstance(baris, str):
-            raise BarisPendataanRusak("Baris data harus berupa teks.")
+            raise BarisPendataanKiosTidakValid(
+                "Baris data harus berupa teks."
+            )
 
         bagian = baris.strip().split(cls.PEMISAH_BARIS)
 
         if len(bagian) != cls.JUMLAH_BAGIAN_CSV:
-            raise BarisPendataanRusak(
+            raise BarisPendataanKiosTidakValid(
                 "Baris data harus berisi 5 bagian: "
                 "kode;nama;harga_modal;harga_jual;stok."
             )
@@ -154,7 +167,7 @@ class Kios:
             harga_jual = int(jual_teks.strip())
             stok = int(stok_teks.strip())
         except ValueError as exc:
-            raise BarisPendataanRusak(
+            raise BarisPendataanKiosTidakValid(
                 "Harga dan stok harus berupa angka bulat."
             ) from exc
 
@@ -188,7 +201,7 @@ class Kios:
     def format_rupiah(nilai: int) -> str:
         """Mengubah angka menjadi format rupiah sederhana."""
         if not isinstance(nilai, int) or isinstance(nilai, bool):
-            raise DataTidakValid("Nilai rupiah harus berupa angka bulat.")
+            raise DataKiosTidakValid("Nilai rupiah harus berupa angka bulat.")
 
         return f"Rp{nilai:,}".replace(",", ".")
 
@@ -201,10 +214,10 @@ class Kios:
     def daftar_rapi(cls, produk: list[Kios]) -> str:
         """Membuat daftar produk dengan kolom yang diratakan."""
         if not isinstance(produk, list):
-            raise DataTidakValid("Daftar produk harus berupa list.")
+            raise DataKiosTidakValid("Daftar produk harus berupa list.")
 
         if any(not isinstance(item, Kios) for item in produk):
-            raise DataTidakValid("Daftar hanya boleh berisi produk Kios.")
+            raise DataKiosTidakValid("Daftar hanya boleh berisi produk Kios.")
 
         baris = [
             f"{'KODE':<10} {'NAMA':<20} {'HARGA JUAL':>15} {'STOK':>6}"

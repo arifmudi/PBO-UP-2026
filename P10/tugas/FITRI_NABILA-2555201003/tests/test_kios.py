@@ -1,10 +1,15 @@
-
 """Pengujian untuk kelas Kios."""
 
 from typing import Any, cast
 
 import pytest
-from src.model.galat import BarisPendataanRusak, DataTidakValid
+from src.model.galat_kios import (
+    BarisPendataanKiosTidakValid,
+    DataKiosTidakValid,
+    HargaProdukTidakValid,
+    KodeProdukTidakValid,
+    StokProdukTidakValid,
+)
 from src.model.kios import Kios
 from src.model.penerjemah_galat import terjemahkan_galat
 
@@ -36,27 +41,27 @@ def test_harga_jual_tidak_wajar() -> None:
 
 
 def test_harga_modal_nol_ditolak() -> None:
-    with pytest.raises(DataTidakValid):
+    with pytest.raises(HargaProdukTidakValid):
         Kios("BR-01", "Beras", 0, 110_000, 5)
 
 
 def test_harga_jual_di_bawah_margin_ditolak() -> None:
-    with pytest.raises(DataTidakValid):
+    with pytest.raises(HargaProdukTidakValid):
         Kios("BR-01", "Beras", 100_000, 105_000, 5)
 
 
 def test_stok_minus_ditolak() -> None:
-    with pytest.raises(DataTidakValid):
+    with pytest.raises(StokProdukTidakValid):
         Kios("BR-01", "Beras", 100_000, 110_000, -1)
 
 
 def test_kode_kosong_ditolak() -> None:
-    with pytest.raises(DataTidakValid):
+    with pytest.raises(KodeProdukTidakValid):
         Kios("   ", "Beras", 100_000, 110_000, 5)
 
 
 def test_nama_kosong_ditolak() -> None:
-    with pytest.raises(DataTidakValid):
+    with pytest.raises(KodeProdukTidakValid):
         Kios("BR-01", "   ", 100_000, 110_000, 5)
 
 
@@ -68,7 +73,7 @@ def test_tambah_stok() -> None:
 
 def test_tambah_stok_nol_ditolak() -> None:
     produk = buat_produk()
-    with pytest.raises(DataTidakValid):
+    with pytest.raises(StokProdukTidakValid):
         produk.tambah_stok(0)
 
 
@@ -80,17 +85,17 @@ def test_konstruktor_dari_baris_csv() -> None:
 
 
 def test_csv_dengan_bagian_kurang_ditolak() -> None:
-    with pytest.raises(BarisPendataanRusak):
+    with pytest.raises(BarisPendataanKiosTidakValid):
         Kios.dari_baris_csv("BR-01;Beras;100000;110000")
 
 
 def test_csv_harga_bukan_angka_ditolak() -> None:
-    with pytest.raises(BarisPendataanRusak):
+    with pytest.raises(BarisPendataanKiosTidakValid):
         Kios.dari_baris_csv("BR-01;Beras;seratus;110000;8")
 
 
 def test_csv_menyimpan_penyebab_error() -> None:
-    with pytest.raises(BarisPendataanRusak) as hasil:
+    with pytest.raises(BarisPendataanKiosTidakValid) as hasil:
         Kios.dari_baris_csv("BR-01;Beras;seratus;110000;8")
 
     assert isinstance(hasil.value.__cause__, ValueError)
@@ -139,7 +144,7 @@ def test_transaksi_gagal_mengembalikan_stok() -> None:
 def test_transaksi_meneruskan_exception() -> None:
     produk = buat_produk()
 
-    with pytest.raises(DataTidakValid), produk.transaksi():
+    with pytest.raises(StokProdukTidakValid), produk.transaksi():
         produk.tambah_stok(0)
 
     assert produk.stok == 10
@@ -158,12 +163,14 @@ def test_transaksi_membatalkan_seluruh_perubahan() -> None:
 
 
 def test_penerjemah_galat_baris_rusak() -> None:
-    pesan = terjemahkan_galat(BarisPendataanRusak("Format salah"))
+    pesan = terjemahkan_galat(
+        BarisPendataanKiosTidakValid("Format salah")
+    )
     assert "Data produk tidak dapat dibaca" in pesan
 
 
 def test_penerjemah_galat_data_tidak_valid() -> None:
-    pesan = terjemahkan_galat(DataTidakValid("Data salah"))
+    pesan = terjemahkan_galat(DataKiosTidakValid("Data salah"))
     assert "Data produk tidak valid" in pesan
 
 
@@ -173,27 +180,27 @@ def test_penerjemah_galat_umum() -> None:
 
 
 def test_kode_bukan_teks_ditolak() -> None:
-    with pytest.raises(DataTidakValid):
+    with pytest.raises(KodeProdukTidakValid):
         Kios(cast(Any, 123), "Beras", 100_000, 110_000, 5)
 
 
 def test_nama_bukan_teks_ditolak() -> None:
-    with pytest.raises(DataTidakValid):
+    with pytest.raises(KodeProdukTidakValid):
         Kios("BR-01", cast(Any, None), 100_000, 110_000, 5)
 
 
 def test_harga_modal_bukan_angka_ditolak() -> None:
-    with pytest.raises(DataTidakValid):
+    with pytest.raises(HargaProdukTidakValid):
         Kios("BR-01", "Beras", cast(Any, "seratus"), 110_000, 5)
 
 
 def test_harga_jual_bukan_angka_ditolak() -> None:
-    with pytest.raises(DataTidakValid):
+    with pytest.raises(HargaProdukTidakValid):
         Kios("BR-01", "Beras", 100_000, cast(Any, "mahal"), 5)
 
 
 def test_stok_bukan_angka_ditolak() -> None:
-    with pytest.raises(DataTidakValid):
+    with pytest.raises(StokProdukTidakValid):
         Kios("BR-01", "Beras", 100_000, 110_000, cast(Any, "banyak"))
 
 
@@ -204,15 +211,15 @@ def test_harga_jual_wajar_menolak_tipe_salah() -> None:
 
 
 def test_format_rupiah_menolak_tipe_salah() -> None:
-    with pytest.raises(DataTidakValid):
+    with pytest.raises(DataKiosTidakValid):
         Kios.format_rupiah(cast(Any, "seratus"))
 
 
 def test_daftar_rapi_menolak_bukan_list() -> None:
-    with pytest.raises(DataTidakValid):
+    with pytest.raises(DataKiosTidakValid):
         Kios.daftar_rapi(cast(Any, "Beras"))
 
 
 def test_daftar_rapi_menolak_item_bukan_kios() -> None:
-    with pytest.raises(DataTidakValid):
+    with pytest.raises(DataKiosTidakValid):
         Kios.daftar_rapi(cast(Any, ["Beras"]))
