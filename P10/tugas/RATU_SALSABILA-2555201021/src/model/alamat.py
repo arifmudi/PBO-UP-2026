@@ -1,8 +1,8 @@
-
 """Objek nilai untuk menyimpan alamat penyewa."""
 
 from dataclasses import dataclass
 
+from src.model.galat import DataTidakValid
 
 @dataclass(frozen=True)
 class Alamat:
@@ -14,9 +14,9 @@ class Alamat:
 
     def __post_init__(self) -> None:
         if not self.desa.strip():
-            raise ValueError("Desa tidak boleh kosong.")
+            raise DataTidakValid("Desa tidak boleh kosong.")
         if not self.kecamatan.strip():
-            raise ValueError("Kecamatan tidak boleh kosong.")
+            raise DataTidakValid("Kecamatan tidak boleh kosong.")
 
     def lengkap(self) -> str:
         return (

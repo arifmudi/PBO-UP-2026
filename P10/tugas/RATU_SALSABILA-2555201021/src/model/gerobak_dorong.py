@@ -1,5 +1,7 @@
 """Model gerobak dorong yang memenuhi kontrak Sewaan."""
 
+from src.model.galat import HariTidakValid
+
 class GerobakDorong:
     """Gerobak dorong yang dapat disewakan tanpa mewarisi AlatTani."""
 
@@ -23,7 +25,7 @@ class GerobakDorong:
 
     def biaya_sewa(self, jumlah_hari: int) -> int:
         if jumlah_hari <= 0:
-            raise ValueError("Jumlah hari harus positif.")
+            raise HariTidakValid("Jumlah hari harus positif.")
         return self._tarif_harian * jumlah_hari
 
     def keterangan(self) -> str:

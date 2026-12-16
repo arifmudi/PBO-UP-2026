@@ -1,10 +1,13 @@
-
 """Model pompa air sebagai jenis alat tani."""
 
 from typing import Final
 
 from src.model.alat_tani import AlatTani
-
+from src.model.galat import (
+    BarisPendataanRusak,
+    DataTidakValid,
+    TarifTidakValid,
+)
 
 class PompaAir(AlatTani):
     """Pompa air bermesin dengan biaya solar sesuai debitnya."""
@@ -23,7 +26,7 @@ class PompaAir(AlatTani):
         super().__init__(kode, nama, tarif_harian)
 
         if debit <= 0:
-            raise ValueError("Debit harus lebih dari nol.")
+            raise DataTidakValid("Debit harus lebih dari nol.")
 
         self._debit = debit
 
@@ -32,15 +35,20 @@ class PompaAir(AlatTani):
         bagian = baris.strip().split(AlatTani.PEMISAH_BARIS)
 
         if len(bagian) != cls.JUMLAH_KOLOM_POMPA_CSV:
-            raise ValueError(
+            raise BarisPendataanRusak(
                 f"Baris pompa air harus berisi "
                 f"{cls.JUMLAH_KOLOM_POMPA_CSV} bagian."
             )
 
         kode, nama, tarif, debit = bagian
 
-        if not tarif.strip().isdigit() or not debit.strip().isdigit():
-            raise ValueError("Tarif dan debit harus berupa angka.")
+        if not tarif.strip().isdigit():
+            raise TarifTidakValid("Tarif harus berupa bilangan bulat.")
+
+        if not debit.strip().isdigit():
+            raise BarisPendataanRusak(
+                "Debit harus berupa bilangan bulat."
+            )
 
         return cls(
             kode.strip(),
