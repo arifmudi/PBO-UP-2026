@@ -1,5 +1,5 @@
 from src.model.alat_tani import AlatTani
-from src.model.galat import DataTidakValid
+from src.model.galat import DataTidakValidError
 
 
 class PompaAir(AlatTani):
@@ -18,7 +18,7 @@ class PompaAir(AlatTani):
         super().__init__(kode, nama, tarif_harian)
 
         if debit <= 0:
-            raise DataTidakValid("Debit harus lebih dari 0.")
+            raise DataTidakValidError("Debit harus lebih dari 0.")
 
         self._debit = debit
 
@@ -41,7 +41,8 @@ class PompaAir(AlatTani):
     def keterangan(self) -> str:
         """Menampilkan keterangan khusus pompa air."""
         return (
-            f"{super().keterangan()} · "
-            f"{self._debit} L/mnt · "
-            f"±{self.konsumsi_solar_harian()} L solar/hari"
+            f"{super().keterangan()} Â· "
+            f"{self._debit} L/mnt Â· "
+            f"Â±{self.konsumsi_solar_harian()} L solar/hari"
         )
+

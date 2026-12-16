@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from .galat import DataTidakValid
+from .galat import DataTidakValidError
 
 
 @dataclass(frozen=True)
@@ -13,12 +13,13 @@ class Alamat:
 
     def __post_init__(self) -> None:
         if not self.desa.strip():
-            raise DataTidakValid("Desa tidak boleh kosong.")
+            raise DataTidakValidError("Desa tidak boleh kosong.")
         if not self.kecamatan.strip():
-            raise DataTidakValid("Kecamatan tidak boleh kosong.")
+            raise DataTidakValidError("Kecamatan tidak boleh kosong.")
 
     def lengkap(self) -> str:
         return f"Dusun {self.dusun}, Desa {self.desa}, Kecamatan {self.kecamatan}"
 
     def singkat(self) -> str:
         return f"{self.desa}, {self.kecamatan}"
+

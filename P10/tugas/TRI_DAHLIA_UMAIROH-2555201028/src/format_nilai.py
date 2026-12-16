@@ -25,3 +25,4 @@ def _bilangan_pecahan(nilai: float) -> str:
 def _daftar(nilai: list[object]) -> str:
     """Memformat setiap isi daftar secara rekursif."""
     return ", ".join(sebagai_teks(butir) for butir in nilai)
+

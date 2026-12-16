@@ -1,5 +1,5 @@
 from src.model.alat_tani import AlatTani
-from src.model.galat import DataTidakValid
+from src.model.galat import DataTidakValidError
 
 
 class Traktor(AlatTani):
@@ -17,7 +17,7 @@ class Traktor(AlatTani):
         super().__init__(kode, nama, tarif_harian)
 
         if tenaga_kuda <= 0:
-            raise DataTidakValid("Tenaga kuda harus lebih dari 0.")
+            raise DataTidakValidError("Tenaga kuda harus lebih dari 0.")
 
         self._tenaga_kuda = tenaga_kuda
 
@@ -32,6 +32,7 @@ class Traktor(AlatTani):
     def keterangan(self) -> str:
         """Menampilkan keterangan khusus traktor."""
         return (
-            f"{super().keterangan()} · "
-            f"{self._tenaga_kuda} HP · termasuk operator"
+            f"{super().keterangan()} Â· "
+            f"{self._tenaga_kuda} HP Â· termasuk operator"
         )
+

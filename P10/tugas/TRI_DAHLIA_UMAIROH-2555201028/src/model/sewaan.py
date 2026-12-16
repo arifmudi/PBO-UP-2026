@@ -18,3 +18,4 @@ class Sewaan(Protocol):
 
     def keterangan(self) -> str:
         ...
+

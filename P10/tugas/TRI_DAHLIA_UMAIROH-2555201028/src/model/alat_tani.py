@@ -1,10 +1,11 @@
+
 from abc import ABC, abstractmethod
 from typing import Final
 
 from src.model.galat import (
-    BarisPendataanRusak,
-    HariTidakValid,
-    TarifTidakValid,
+    BarisPendataanRusakError,
+    HariTidakValidError,
+    TarifTidakValidError,
 )
 
 
@@ -15,6 +16,7 @@ class AlatTani(ABC):
     TARIF_MAKSIMUM: Final[int] = 5_000_000
     PERSEN_DENDA_HARIAN: Final[int] = 10
     PEMISAH_BARIS: Final[str] = ";"
+    JUMLAH_BAGIAN_BARIS: Final[int] = 3
 
     _jumlah_terdaftar: int = 0
 
@@ -37,12 +39,12 @@ class AlatTani(ABC):
         return cls._jumlah_terdaftar
 
     @classmethod
-    def dari_baris_csv(cls, baris: str) -> "AlatTani":
+    def dari_baris_csv(cls, baris: str) -> AlatTani:
         """Membuat objek alat dari satu baris data CSV."""
         bagian = baris.split(cls.PEMISAH_BARIS)
 
-        if len(bagian) != 3:
-            raise BarisPendataanRusak(
+        if len(bagian) != cls.JUMLAH_BAGIAN_BARIS:
+            raise BarisPendataanRusakError(
                 "Baris harus memiliki 3 bagian."
             )
 
@@ -51,12 +53,12 @@ class AlatTani(ABC):
         try:
             nilai_tarif = int(tarif)
         except ValueError as penyebab:
-            raise TarifTidakValid(
+            raise TarifTidakValidError(
                 f"Tarif tidak valid: '{tarif}'"
             ) from penyebab
 
         if cls is AlatTani:
-            from src.model.traktor import Traktor
+            from src.model.traktor import Traktor  # noqa: PLC0415
 
             return Traktor(
                 kode.strip(),
@@ -85,7 +87,7 @@ class AlatTani(ABC):
     @tarif_harian.setter
     def tarif_harian(self, nilai: int) -> None:
         if not AlatTani.tarif_wajar(nilai):
-            raise TarifTidakValid(
+            raise TarifTidakValidError(
                 f"tarif harus antara "
                 f"{AlatTani.format_rupiah(AlatTani.TARIF_MINIMUM)} dan "
                 f"{AlatTani.format_rupiah(AlatTani.TARIF_MAKSIMUM)}, "
@@ -115,7 +117,7 @@ class AlatTani(ABC):
         try:
             return int(bersih)
         except ValueError as penyebab:
-            raise TarifTidakValid(
+            raise TarifTidakValidError(
                 f"Tarif tidak dapat dibaca dari '{teks}'"
             ) from penyebab
 
@@ -130,7 +132,7 @@ class AlatTani(ABC):
     def hari_ditagih(self, jumlah_hari: int) -> int:
         """Memvalidasi jumlah hari sewa."""
         if jumlah_hari < 1:
-            raise HariTidakValid(
+            raise HariTidakValidError(
                 "Lama sewa minimal 1 hari."
             )
         return jumlah_hari
@@ -138,7 +140,7 @@ class AlatTani(ABC):
     def keterangan(self) -> str:
         """Mengembalikan keterangan alat."""
         return (
-            f"[{self._kode}] {self._nama} — "
+            f"[{self._kode}] {self._nama} â€” "
             f"{self.format_rupiah(self._tarif_harian)}/hari"
         )
 
@@ -153,7 +155,7 @@ class AlatTani(ABC):
     def denda_keterlambatan(self, hari_terlambat: int) -> int:
         """Menghitung denda keterlambatan."""
         if hari_terlambat < 0:
-            raise HariTidakValid(
+            raise HariTidakValidError(
                 "Hari terlambat tidak boleh negatif."
             )
 
@@ -180,3 +182,4 @@ class AlatTani(ABC):
 
     def __hash__(self) -> int:
         return hash(self._kode)
+

@@ -1,5 +1,4 @@
 import pytest
-
 from src.model.baris_sewa import BarisSewa
 from src.model.traktor import Traktor
 

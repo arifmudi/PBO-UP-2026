@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from src.model.galat import DataTidakValid
+from src.model.galat import DataTidakValidError
 
 
 @dataclass(frozen=True)
@@ -11,7 +11,7 @@ class IdentitasPetugas:
 
     def __post_init__(self) -> None:
         if "@" not in self.email:
-            raise DataTidakValid("email tidak valid")
+            raise DataTidakValidError("email tidak valid")
 
 
 class Petugas:
@@ -24,10 +24,10 @@ class Petugas:
         identitas: IdentitasPetugas,
     ) -> None:
         if not kode.strip():
-            raise DataTidakValid("kode tidak boleh kosong")
+            raise DataTidakValidError("kode tidak boleh kosong")
 
         if not nama.strip():
-            raise DataTidakValid("nama tidak boleh kosong")
+            raise DataTidakValidError("nama tidak boleh kosong")
 
         self._kode = kode
         self._nama = nama
@@ -55,6 +55,7 @@ class Petugas:
     @status.setter
     def status(self, nilai: str) -> None:
         if nilai not in {"Aktif", "Nonaktif"}:
-            raise DataTidakValid("status harus Aktif atau Nonaktif")
+            raise DataTidakValidError("status harus Aktif atau Nonaktif")
 
         self._status = nilai
+

@@ -17,3 +17,4 @@ class StatusSewa(Enum):
             StatusSewa.DIPESAN,
             StatusSewa.BERJALAN,
         }
+

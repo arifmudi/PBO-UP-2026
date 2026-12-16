@@ -5,41 +5,42 @@ class SipalaError(Exception):
     """Induk seluruh kegagalan dari aturan SIPALA."""
 
 
-class DataTidakValid(SipalaError, ValueError):
+class DataTidakValidError(SipalaError, ValueError):
     """Masukan tidak memenuhi bentuk yang sah."""
 
 
-class TarifTidakValid(DataTidakValid):
+class TarifTidakValidError(DataTidakValidError):
     """Tarif berada di luar rentang yang wajar."""
 
 
-class NikTidakValid(DataTidakValid):
+class NikTidakValidError(DataTidakValidError):
     """NIK bukan 16 digit angka."""
 
 
-class HariTidakValid(DataTidakValid):
+class HariTidakValidError(DataTidakValidError):
     """Jumlah hari tidak masuk akal."""
 
 
-class TeleponTidakValid(DataTidakValid):
+class TeleponTidakValidError(DataTidakValidError):
     """Nomor telepon tidak sah."""
 
 
-class BarisPendataanRusak(DataTidakValid):
+class BarisPendataanRusakError(DataTidakValidError):
     """Baris CSV tidak dapat dibaca."""
 
 
-class AturanUsahaDilanggar(SipalaError):
+class AturanUsahaDilanggarError(SipalaError):
     """Masukan benar tetapi dilarang aturan usaha."""
 
 
-class AlatSudahAdaDalamSewa(AturanUsahaDilanggar):
+class AlatSudahAdaDalamSewaError(AturanUsahaDilanggarError):
     """Alat yang sama dimasukkan dua kali."""
 
 
-class BatasAlatTerlampaui(AturanUsahaDilanggar):
+class BatasAlatTerlampauiError(AturanUsahaDilanggarError):
     """Jumlah alat melebihi batas transaksi."""
 
 
-class TransaksiTerkunci(AturanUsahaDilanggar):
+class TransaksiTerkunciError(AturanUsahaDilanggarError):
     """Transaksi selesai atau batal tidak boleh diubah."""
+

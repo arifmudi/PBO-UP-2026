@@ -1,9 +1,8 @@
 import pytest
-
 from src.model.daftar_harga import DaftarHarga
-from src.model.traktor import Traktor
-from src.model.pompa_air import PompaAir
 from src.model.perontok import Perontok
+from src.model.pompa_air import PompaAir
+from src.model.traktor import Traktor
 from src.ui.perintah_konsol import PerintahKonsol
 
 

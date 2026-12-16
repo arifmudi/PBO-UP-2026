@@ -1,5 +1,5 @@
 from src.model.alat_tani import AlatTani
-from src.model.galat import DataTidakValid, HariTidakValid
+from src.model.galat import DataTidakValidError, HariTidakValidError
 
 
 class Perontok(AlatTani):
@@ -17,18 +17,19 @@ class Perontok(AlatTani):
         super().__init__(kode, nama, tarif_harian)
 
         if kapasitas <= 0:
-            raise DataTidakValid("Kapasitas harus lebih dari 0.")
+            raise DataTidakValidError("Kapasitas harus lebih dari 0.")
 
         self._kapasitas = kapasitas
 
     def hari_ditagih(self, jumlah_hari: int) -> int:
         """Menentukan jumlah hari yang ditagihkan."""
         if jumlah_hari < 1:
-            raise HariTidakValid("Lama sewa minimal 1 hari.")
+            raise HariTidakValidError("Lama sewa minimal 1 hari.")
         return max(jumlah_hari, self.MINIMUM_HARI_SEWA)
 
     def biaya_tambahan(self, jumlah_hari: int) -> int:
         """Mesin perontok tidak memiliki biaya tambahan."""
+        _ = jumlah_hari
         return 0
 
     def syarat_pemakaian(self) -> str:
@@ -38,6 +39,8 @@ class Perontok(AlatTani):
     def keterangan(self) -> str:
         """Menampilkan keterangan khusus mesin perontok."""
         return (
-            f"{super().keterangan()} · "
-            f"{self._kapasitas} kg/jam · minimum 2 hari"
+            f"{super().keterangan()} Â· "
+            f"{self._kapasitas} kg/jam Â· minimum 2 hari"
         )
+
+

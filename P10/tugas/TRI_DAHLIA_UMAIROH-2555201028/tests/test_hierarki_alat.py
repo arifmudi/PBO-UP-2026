@@ -1,8 +1,7 @@
 import pytest
-
-from src.model.traktor import Traktor
-from src.model.pompa_air import PompaAir
 from src.model.perontok import Perontok
+from src.model.pompa_air import PompaAir
+from src.model.traktor import Traktor
 
 
 def test_traktor_menghitung_biaya_operator() -> None:

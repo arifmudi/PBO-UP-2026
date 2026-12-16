@@ -1,7 +1,7 @@
 """Model satu baris objek dalam transaksi penyewaan."""
 
 from src.format_nilai import sebagai_teks
-from src.model.galat import HariTidakValid
+from src.model.galat import HariTidakValidError
 from src.model.sewaan import Sewaan
 
 
@@ -10,7 +10,7 @@ class BarisSewa:
 
     def __init__(self, alat: Sewaan, jumlah_hari: int) -> None:
         if jumlah_hari <= 0:
-            raise HariTidakValid(
+            raise HariTidakValidError(
                 f"jumlah hari harus lebih dari nol, diterima {jumlah_hari}"
             )
 
@@ -52,3 +52,4 @@ class BarisSewa:
             f"{self._jumlah_hari:>3} hr"
             f" = {biaya:>12}"
         )
+

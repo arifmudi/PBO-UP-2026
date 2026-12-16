@@ -1,4 +1,3 @@
-import pytest
 
 from src.format_nilai import sebagai_teks
 

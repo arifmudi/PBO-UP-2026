@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 
 from src.format_nilai import sebagai_teks
-from src.model.galat import DataTidakValid
+from src.model.galat import DataTidakValidError
 from src.model.sewaan import Sewaan
 
 
@@ -12,7 +12,7 @@ class DaftarHarga:
 
     def __init__(self, alat: Sequence[Sewaan]) -> None:
         if not alat:
-            raise DataTidakValid(
+            raise DataTidakValidError(
                 "daftar harga tidak dapat disusun dari daftar kosong"
             )
         self._alat = list(alat)
@@ -45,3 +45,4 @@ class DaftarHarga:
             for nama, biaya in self.biaya_semua(jumlah_hari)
         ]
         return "\n".join(baris)
+

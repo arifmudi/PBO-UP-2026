@@ -1,5 +1,4 @@
-from src.model.galat import HariTidakValid, TarifTidakValid
-from src.model.sewaan import Sewaan
+from src.model.galat import HariTidakValidError, TarifTidakValidError
 
 
 class GerobakDorong:
@@ -7,7 +6,7 @@ class GerobakDorong:
 
     def __init__(self, tarif_harian: int) -> None:
         if tarif_harian <= 0:
-            raise TarifTidakValid("Tarif harian harus lebih dari nol.")
+            raise TarifTidakValidError("Tarif harian harus lebih dari nol.")
         self._tarif_harian = tarif_harian
 
     @property
@@ -20,8 +19,9 @@ class GerobakDorong:
 
     def biaya_sewa(self, jumlah_hari: int) -> int:
         if jumlah_hari <= 0:
-            raise HariTidakValid("Lama sewa minimal 1 hari.")
+            raise HariTidakValidError("Lama sewa minimal 1 hari.")
         return self._tarif_harian * jumlah_hari
 
     def keterangan(self) -> str:
         return f"[{self.kode}] {self.nama}"
+

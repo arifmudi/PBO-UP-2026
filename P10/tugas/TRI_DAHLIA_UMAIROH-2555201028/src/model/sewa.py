@@ -6,10 +6,10 @@ from contextlib import contextmanager
 from src.format_nilai import sebagai_teks
 from src.model.baris_sewa import BarisSewa
 from src.model.galat import (
-    AlatSudahAdaDalamSewa,
-    BatasAlatTerlampaui,
-    DataTidakValid,
-    TransaksiTerkunci,
+    AlatSudahAdaDalamSewaError,
+    BatasAlatTerlampauiError,
+    DataTidakValidError,
+    TransaksiTerkunciError,
 )
 from src.model.penyewa import Penyewa
 from src.model.sewaan import Sewaan
@@ -23,7 +23,7 @@ class Sewa:
 
     def __init__(self, nomor: str, penyewa: Penyewa) -> None:
         if not nomor.strip():
-            raise DataTidakValid("Nomor sewa tidak boleh kosong.")
+            raise DataTidakValidError("Nomor sewa tidak boleh kosong.")
 
         self._nomor = nomor
         self._penyewa = penyewa
@@ -52,7 +52,7 @@ class Sewa:
             raise TypeError("Status harus berupa anggota StatusSewa.")
 
         if not self._status.boleh_diubah():
-            raise TransaksiTerkunci(
+            raise TransaksiTerkunciError(
                 "Status transaksi sudah final dan tidak dapat diubah."
             )
 
@@ -61,19 +61,19 @@ class Sewa:
     def tambah_alat(self, alat: Sewaan, jumlah_hari: int) -> None:
         """Menambahkan objek sewaan ke transaksi."""
         if not self._status.boleh_diubah():
-            raise TransaksiTerkunci(
+            raise TransaksiTerkunciError(
                 "Transaksi yang sudah selesai atau dibatalkan "
                 "tidak dapat ditambah."
             )
 
         if len(self._baris) >= self.BATAS_ALAT_PER_SEWA:
-            raise BatasAlatTerlampaui(
+            raise BatasAlatTerlampauiError(
                 "Jumlah alat dalam transaksi sudah mencapai batas."
             )
 
         for baris in self._baris:
             if baris.kode_alat == alat.kode:
-                raise AlatSudahAdaDalamSewa(
+                raise AlatSudahAdaDalamSewaError(
                     f"Alat dengan kode {alat.kode} "
                     "sudah ada dalam transaksi."
                 )
@@ -81,7 +81,7 @@ class Sewa:
         self._baris.append(BarisSewa(alat, jumlah_hari))
 
     @contextmanager
-    def transaksi(self) -> Iterator["Sewa"]:
+    def transaksi(self) -> Iterator[Sewa]:
         """Membatalkan perubahan jika transaksi mengalami kegagalan."""
         semula = list(self._baris)
         try:
@@ -106,3 +106,4 @@ class Sewa:
             f"{rincian}\n"
             f"Total      : {sebagai_teks(self.total())}"
         )
+

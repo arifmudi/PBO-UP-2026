@@ -1,7 +1,6 @@
 import pytest
-
 from src.model.alat_tani import AlatTani
-from src.model.galat import TarifTidakValid
+from src.model.galat import TarifTidakValidError
 from src.model.traktor import Traktor
 
 
@@ -140,7 +139,7 @@ def test_baca_rupiah_format_rupiah() -> None:
 
 
 def test_baca_rupiah_gagal_menyimpan_penyebab_aslinya() -> None:
-    with pytest.raises(TarifTidakValid) as info:
+    with pytest.raises(TarifTidakValidError) as info:
         AlatTani.baca_rupiah("mahal")
 
     assert isinstance(info.value.__cause__, ValueError)

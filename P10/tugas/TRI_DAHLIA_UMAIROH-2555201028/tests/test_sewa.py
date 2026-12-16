@@ -1,13 +1,12 @@
 import pytest
-
 from src.model.alamat import Alamat
 from src.model.galat import (
-    AlatSudahAdaDalamSewa,
-    AturanUsahaDilanggar,
-    BatasAlatTerlampaui,
-    DataTidakValid,
-    TarifTidakValid,
-    TransaksiTerkunci,
+    AlatSudahAdaDalamSewaError,
+    AturanUsahaDilanggarError,
+    BatasAlatTerlampauiError,
+    DataTidakValidError,
+    TarifTidakValidError,
+    TransaksiTerkunciError,
 )
 from src.model.penyewa import Penyewa
 from src.model.sewa import Sewa
@@ -60,7 +59,7 @@ def test_tambah_beberapa_alat() -> None:
 def test_duplikasi_kode_alat_ditolak() -> None:
     sewa = buat_sewa()
     sewa.tambah_alat(buat_alat("AT01"), 2)
-    with pytest.raises(AlatSudahAdaDalamSewa):
+    with pytest.raises(AlatSudahAdaDalamSewaError):
         sewa.tambah_alat(buat_alat("AT01"), 3)
 
 
@@ -75,7 +74,7 @@ def test_alat_ke_sebelas_ditolak() -> None:
     sewa = buat_sewa()
     for nomor in range(10):
         sewa.tambah_alat(buat_alat(f"AT{nomor:02}"), 1)
-    with pytest.raises(BatasAlatTerlampaui):
+    with pytest.raises(BatasAlatTerlampauiError):
         sewa.tambah_alat(buat_alat("AT10"), 1)
 
 
@@ -135,28 +134,28 @@ def test_status_dapat_berubah() -> None:
 def test_status_selesai_tidak_dapat_diubah() -> None:
     sewa = buat_sewa()
     sewa.ubah_status(StatusSewa.SELESAI)
-    with pytest.raises(TransaksiTerkunci):
+    with pytest.raises(TransaksiTerkunciError):
         sewa.ubah_status(StatusSewa.BERJALAN)
 
 
 def test_status_batal_tidak_dapat_diubah() -> None:
     sewa = buat_sewa()
     sewa.ubah_status(StatusSewa.BATAL)
-    with pytest.raises(TransaksiTerkunci):
+    with pytest.raises(TransaksiTerkunciError):
         sewa.ubah_status(StatusSewa.DIPESAN)
 
 
 def test_transaksi_selesai_tidak_dapat_ditambah() -> None:
     sewa = buat_sewa()
     sewa.ubah_status(StatusSewa.SELESAI)
-    with pytest.raises(TransaksiTerkunci):
+    with pytest.raises(TransaksiTerkunciError):
         sewa.tambah_alat(buat_alat(), 1)
 
 
 def test_transaksi_batal_tidak_dapat_ditambah() -> None:
     sewa = buat_sewa()
     sewa.ubah_status(StatusSewa.BATAL)
-    with pytest.raises(TransaksiTerkunci):
+    with pytest.raises(TransaksiTerkunciError):
         sewa.tambah_alat(buat_alat(), 1)
 
 
@@ -166,21 +165,20 @@ def test_status_enum_menolak_nilai_tidak_dikenal() -> None:
 
 
 def test_dua_cabang_dapat_dipisahkan_saat_ditangkap() -> None:
-    with pytest.raises(DataTidakValid):
-        raise TarifTidakValid("Tarif tidak valid.")
+    with pytest.raises(DataTidakValidError):
+        raise TarifTidakValidError("Tarif tidak valid.")
 
-    with pytest.raises(AturanUsahaDilanggar):
-        raise TransaksiTerkunci("Transaksi terkunci.")
+    with pytest.raises(AturanUsahaDilanggarError):
+        raise TransaksiTerkunciError("Transaksi terkunci.")
 
 
 def test_transaksi_gagal_dibatalkan_seluruhnya() -> None:
     sewa = buat_sewa()
     sewa.tambah_alat(buat_alat("AT01"), 1)
 
-    with pytest.raises(AlatSudahAdaDalamSewa):
-        with sewa.transaksi():
-            sewa.tambah_alat(buat_alat("AT02"), 1)
-            sewa.tambah_alat(buat_alat("AT01"), 1)
+    with pytest.raises(AlatSudahAdaDalamSewaError), sewa.transaksi():
+        sewa.tambah_alat(buat_alat("AT02"), 1)
+        sewa.tambah_alat(buat_alat("AT01"), 1)
 
     assert len(sewa.baris) == 1
     assert sewa.baris[0].kode_alat == "AT01"
