@@ -1,8 +1,11 @@
-
 """Model perontok sebagai jenis alat tani."""
 
 from src.model.alat_tani import AlatTani
-
+from src.model.galat import (
+    BarisPendataanRusak,
+    DataTidakValid,
+    TarifTidakValid,
+)
 
 class Perontok(AlatTani):
     """Mesin perontok padi dengan kapasitas tertentu."""
@@ -19,7 +22,7 @@ class Perontok(AlatTani):
         super().__init__(kode, nama, tarif_harian)
 
         if kapasitas <= 0:
-            raise ValueError("Kapasitas harus lebih dari nol.")
+            raise DataTidakValid("Kapasitas harus lebih dari nol.")
 
         self._kapasitas = kapasitas
 
@@ -40,7 +43,7 @@ class Perontok(AlatTani):
         bagian = baris.split(cls.PEMISAH_BARIS)
 
         if len(bagian) != 4:
-            raise ValueError(
+            raise BarisPendataanRusak(
                 "Baris CSV harus berisi kode, nama, tarif, dan kapasitas."
             )
 
@@ -48,9 +51,14 @@ class Perontok(AlatTani):
             item.strip() for item in bagian
         )
 
-        if not tarif.isdigit() or not kapasitas.isdigit():
-            raise ValueError(
-                "Tarif dan kapasitas harus berupa bilangan bulat."
+        if not tarif.isdigit():
+            raise TarifTidakValid(
+                "Tarif harus berupa bilangan bulat."
+            )
+
+        if not kapasitas.isdigit():
+            raise BarisPendataanRusak(
+                "Kapasitas harus berupa bilangan bulat."
             )
 
         return cls(kode, nama, int(tarif), int(kapasitas))

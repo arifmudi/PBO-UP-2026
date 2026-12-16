@@ -2,15 +2,17 @@
 
 from collections.abc import Sequence
 
+from src.model.galat import DataTidakValid
 from src.model.sewaan import Sewaan
-
 
 class DaftarHarga:
     """Menghitung biaya sewa sekumpulan objek."""
 
     def __init__(self, alat: Sequence[Sewaan]) -> None:
         if not alat:
-            raise ValueError("Daftar harga tidak dapat disusun dari daftar kosong.")
+            raise DataTidakValid(
+                "Daftar harga tidak dapat disusun dari daftar kosong."
+            )
         self._alat = list(alat)
 
     @property
