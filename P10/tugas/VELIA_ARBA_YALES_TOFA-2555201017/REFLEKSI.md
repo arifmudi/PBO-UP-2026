@@ -1,9 +1,9 @@
 # Refleksi Pertemuan 10
 
-Pada Pertemuan 10, saya mempelajari cara menangani kesalahan menggunakan exception secara lebih terstruktur. Saya memahami bahwa program tidak cukup hanya menangkap semua kesalahan dengan `except` umum, tetapi perlu menggunakan kelas galat khusus agar setiap masalah dapat ditangani sesuai penyebabnya.
+Pada Pertemuan 10, saya mempelajari bahwa kesalahan dalam program perlu dibedakan berdasarkan penyebabnya. Kesalahan pada bentuk data ditangani melalui cabang `DataTidakValid` yang tetap mewarisi `ValueError`, sedangkan pelanggaran aturan usaha ditangani melalui cabang `AturanUsahaDilanggar`.
 
-Saya juga mempelajari penggunaan pewarisan pada kelas galat, exception chaining, serta context manager untuk menjaga transaksi agar dapat dikembalikan ke kondisi semula ketika terjadi kesalahan.
+Saya menerapkan hierarki tersebut pada model penyewaan alat dan model Kios. Pada model Kios, validasi kode, nama, harga, dan jumlah barang menggunakan exception khusus. Sementara itu, barang yang belum terdaftar dan stok yang tidak mencukupi diperlakukan sebagai pelanggaran aturan usaha.
 
-Hal yang paling penting bagi saya adalah memahami bahwa penanganan galat harus menjaga konsistensi data dan memberikan pesan yang jelas. Melalui pengujian, saya dapat memastikan bahwa kesalahan tidak menyebabkan transaksi berada dalam kondisi setengah selesai.
+Saya juga menerapkan `raise ... from` agar penyebab asli kesalahan tetap dapat ditelusuri. Context manager digunakan untuk mengembalikan stok dan riwayat penjualan ke keadaan semula ketika transaksi gagal. Selain itu, fungsi penerjemah galat memberikan pesan yang lebih mudah dipahami oleh pengelola kios.
 
-Ke depannya, saya ingin lebih memahami cara menentukan hierarki exception yang tepat agar penanganan kesalahan dalam program lebih mudah dipahami dan dikembangkan.
+Dari pengujian, saya memahami pentingnya memilih jenis exception yang tepat, menyusun penanganan dari galat paling khusus ke yang lebih umum, dan memastikan transaksi tidak meninggalkan perubahan sebagian ketika terjadi kegagalan.

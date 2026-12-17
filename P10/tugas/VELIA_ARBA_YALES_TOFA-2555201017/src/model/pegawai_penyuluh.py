@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from src.model.galat import DataTidakValid
 from src.model.pegawai import Pegawai
 
 
@@ -17,7 +18,7 @@ class PegawaiPenyuluh(Pegawai):
     ) -> None:
         super().__init__(nip, nama, gaji_pokok)
         if jumlah_kegiatan < 0:
-            raise ValueError("Jumlah kegiatan tidak boleh negatif")
+            raise DataTidakValid("Jumlah kegiatan tidak boleh negatif")
         self._jumlah_kegiatan = jumlah_kegiatan
 
     @property

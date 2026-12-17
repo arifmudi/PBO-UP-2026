@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from src.model.galat import DataTidakValid
 from src.model.pegawai import Pegawai
 
 
@@ -13,7 +14,7 @@ class PegawaiLapangan(Pegawai):
     ) -> None:
         super().__init__(nip, nama, gaji_pokok)
         if not lokasi_tugas or not lokasi_tugas.strip():
-            raise ValueError("Lokasi tugas tidak boleh kosong")
+            raise DataTidakValid("Lokasi tugas tidak boleh kosong")
         self._lokasi_tugas = lokasi_tugas
 
     @property

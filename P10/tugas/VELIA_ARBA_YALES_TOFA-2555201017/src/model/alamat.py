@@ -1,5 +1,8 @@
 """Model domain: alamat penyewa, objek nilai yang tidak dapat diubah."""
+
 from dataclasses import dataclass
+
+from src.model.galat import DataTidakValid
 
 
 @dataclass(frozen=True)
@@ -12,11 +15,11 @@ class Alamat:
 
     def __post_init__(self) -> None:
         if not self.dusun.strip():
-            raise ValueError("dusun tidak boleh kosong")
+            raise DataTidakValid("dusun tidak boleh kosong")
         if not self.kecamatan.strip():
-            raise ValueError("kecamatan tidak boleh kosong")
+            raise DataTidakValid("kecamatan tidak boleh kosong")
         if not self.desa.strip():
-            raise ValueError("desa tidak boleh kosong")
+            raise DataTidakValid("desa tidak boleh kosong")
 
     @property
     def jalan(self) -> str:

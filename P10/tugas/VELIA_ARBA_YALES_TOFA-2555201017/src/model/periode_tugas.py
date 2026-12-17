@@ -1,6 +1,9 @@
 from __future__ import annotations
+
 from dataclasses import dataclass
 from datetime import date
+
+from src.model.galat import DataTidakValid
 
 @dataclass(frozen=True)
 class PeriodeTugas:
@@ -12,5 +15,5 @@ class PeriodeTugas:
         try:
             date.fromisoformat(self.tanggal_mulai)
             date.fromisoformat(self.tanggal_selesai)
-        except ValueError:
-            raise ValueError("Format tanggal harus YYYY-MM-DD")
+        except ValueError as penyebab:
+            raise DataTidakValid("Format tanggal harus YYYY-MM-DD") from penyebab

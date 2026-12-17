@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Final
 
 from src.model.alat_tani import AlatTani
+from src.model.galat import BarisPendataanRusak, DataTidakValid, HariTidakValid
 
 
 class Perontok(AlatTani):
@@ -16,7 +17,7 @@ class Perontok(AlatTani):
         super().__init__(kode, nama, tarif_harian)
 
         if kapasitas <= 0:
-            raise ValueError(
+            raise DataTidakValid(
                 f"kapasitas harus lebih dari nol, diterima {kapasitas}"
             )
 
@@ -31,15 +32,18 @@ class Perontok(AlatTani):
         bagian = [nilai.strip() for nilai in baris.split(",")]
 
         if len(bagian) != 4:
-            raise ValueError("Baris CSV Perontok harus memiliki 4 kolom")
+            raise BarisPendataanRusak("Baris CSV Perontok harus memiliki 4 kolom")
 
         kode, nama, tarif, kapasitas = bagian
-        return cls(kode, nama, int(tarif), int(kapasitas))
+        try:
+            return cls(kode, nama, int(tarif), int(kapasitas))
+        except ValueError as penyebab:
+            raise BarisPendataanRusak("Data angka pada baris CSV Perontok tidak sah") from penyebab
 
     def hari_ditagih(self, jumlah_hari: int) -> int:
         """Menentukan jumlah hari yang benar-benar ditagihkan."""
         if jumlah_hari <= 0:
-            raise ValueError("Jumlah hari harus lebih dari nol")
+            raise HariTidakValid("Jumlah hari harus lebih dari nol")
 
         return max(jumlah_hari, self.MINIMUM_HARI_SEWA)
 

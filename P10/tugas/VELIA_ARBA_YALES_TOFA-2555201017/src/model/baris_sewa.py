@@ -1,5 +1,6 @@
 """Model domain: rincian baris penyewaan alat."""
 
+from src.model.galat import HariTidakValid
 from src.model.sewaan import Sewaan
 
 
@@ -8,7 +9,7 @@ class BarisSewa:
 
     def __init__(self, alat: Sewaan, jumlah_hari: int) -> None:
         if jumlah_hari <= 0:
-            raise ValueError(
+            raise HariTidakValid(
                 f"jumlah hari harus lebih dari nol, diterima {jumlah_hari}"
             )
 
@@ -36,7 +37,7 @@ class BarisSewa:
     @durasi_hari.setter
     def durasi_hari(self, nilai: int) -> None:
         if nilai <= 0:
-            raise ValueError("Durasi hari harus lebih dari nol")
+            raise HariTidakValid("Durasi hari harus lebih dari nol")
         self._jumlah_hari = nilai
 
     def baris_nota(self) -> str:

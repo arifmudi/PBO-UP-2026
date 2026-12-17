@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from src.model.galat import DataTidakValid
 from src.model.pegawai import Pegawai
 
 
@@ -17,7 +18,7 @@ class PegawaiStruktural(Pegawai):
     ) -> None:
         super().__init__(nip, nama, gaji_pokok)
         if tingkat_jabatan <= 0:
-            raise ValueError("Tingkat jabatan harus lebih dari nol")
+            raise DataTidakValid("Tingkat jabatan harus lebih dari nol")
         self._tingkat_jabatan = tingkat_jabatan
 
     @property

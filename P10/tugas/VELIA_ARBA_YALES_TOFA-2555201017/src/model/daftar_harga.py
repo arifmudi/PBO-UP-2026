@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from src.model.galat import DataTidakValid, HariTidakValid
 from src.model.sewaan import Sewaan
 
 
@@ -8,7 +9,7 @@ class DaftarHarga:
 
     def __init__(self, alat: list[Sewaan]) -> None:
         if not alat:
-            raise ValueError("Daftar alat tidak boleh kosong")
+            raise DataTidakValid("Daftar alat tidak boleh kosong")
 
         self._alat = list(alat)
 
@@ -20,7 +21,7 @@ class DaftarHarga:
 
     def termurah(self, jumlah_hari: int) -> tuple[str, int]:
         if jumlah_hari <= 0:
-            raise ValueError("Jumlah hari harus lebih dari nol")
+            raise HariTidakValid("Jumlah hari harus lebih dari nol")
 
         alat_termurah = min(
             self._alat,

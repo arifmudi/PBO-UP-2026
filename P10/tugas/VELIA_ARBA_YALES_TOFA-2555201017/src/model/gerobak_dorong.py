@@ -1,3 +1,6 @@
+from src.model.galat import DataTidakValid, HariTidakValid, TarifTidakValid
+
+
 class GerobakDorong:
     """Gerobak dorong yang dapat disewakan tanpa mewarisi AlatTani."""
 
@@ -5,13 +8,13 @@ class GerobakDorong:
         self, kode: str, nama: str, tarif_harian: int
     ) -> None:
         if not kode or not kode.strip():
-            raise ValueError("Kode alat tidak boleh kosong")
+            raise DataTidakValid("Kode alat tidak boleh kosong")
 
         if not nama or not nama.strip():
-            raise ValueError("Nama alat tidak boleh kosong")
+            raise DataTidakValid("Nama alat tidak boleh kosong")
 
         if tarif_harian <= 0:
-            raise ValueError("Tarif harian harus lebih dari nol")
+            raise TarifTidakValid("Tarif harian harus lebih dari nol")
 
         self._kode = kode
         self._nama = nama
@@ -27,7 +30,7 @@ class GerobakDorong:
 
     def biaya_sewa(self, jumlah_hari: int) -> int:
         if jumlah_hari <= 0:
-            raise ValueError("Jumlah hari harus lebih dari nol")
+            raise HariTidakValid("Jumlah hari harus lebih dari nol")
 
         return self._tarif_harian * jumlah_hari
 

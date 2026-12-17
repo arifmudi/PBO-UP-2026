@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Final
 
 from src.model.alat_tani import AlatTani
+from src.model.galat import BarisPendataanRusak, DataTidakValid
 
 
 class Traktor(AlatTani):
@@ -16,7 +17,7 @@ class Traktor(AlatTani):
         super().__init__(kode, nama, tarif_harian)
 
         if tenaga_kuda <= 0:
-            raise ValueError(
+            raise DataTidakValid(
                 f"tenaga kuda harus lebih dari nol, diterima {tenaga_kuda}"
             )
 
@@ -31,10 +32,13 @@ class Traktor(AlatTani):
         bagian = [nilai.strip() for nilai in baris.split(",")]
 
         if len(bagian) != 4:
-            raise ValueError("Baris CSV Traktor harus memiliki 4 kolom")
+            raise BarisPendataanRusak("Baris CSV Traktor harus memiliki 4 kolom")
 
         kode, nama, tarif, tenaga_kuda = bagian
-        return cls(kode, nama, int(tarif), int(tenaga_kuda))
+        try:
+            return cls(kode, nama, int(tarif), int(tenaga_kuda))
+        except ValueError as penyebab:
+            raise BarisPendataanRusak("Data angka pada baris CSV Traktor tidak sah") from penyebab
 
     def biaya_tambahan(self, jumlah_hari: int) -> int:
         return self.ONGKOS_OPERATOR_HARIAN * jumlah_hari

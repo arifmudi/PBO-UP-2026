@@ -1,16 +1,18 @@
 from __future__ import annotations
 
+from src.model.galat import DataTidakValid, TarifTidakValid
+
 
 class Pegawai:
     """Kelas induk untuk pegawai instansi di Kabupaten Kampar."""
 
     def __init__(self, nip: str, nama: str, gaji_pokok: int) -> None:
         if not nip or not nip.strip():
-            raise ValueError("NIP tidak boleh kosong")
+            raise DataTidakValid("NIP tidak boleh kosong")
         if not nama or not nama.strip():
-            raise ValueError("Nama pegawai tidak boleh kosong")
+            raise DataTidakValid("Nama pegawai tidak boleh kosong")
         if gaji_pokok <= 0:
-            raise ValueError("Gaji pokok harus lebih dari nol")
+            raise TarifTidakValid("Gaji pokok harus lebih dari nol")
 
         self._nip = nip
         self._nama = nama
@@ -31,7 +33,7 @@ class Pegawai:
     def hitung_penghasilan(self, tambahan: int = 0) -> int:
         """Menghitung penghasilan dasar ditambah komponen tambahan."""
         if tambahan < 0:
-            raise ValueError("Tambahan penghasilan tidak boleh negatif")
+            raise DataTidakValid("Tambahan penghasilan tidak boleh negatif")
         return self._gaji_pokok + tambahan
 
     def __str__(self) -> str:

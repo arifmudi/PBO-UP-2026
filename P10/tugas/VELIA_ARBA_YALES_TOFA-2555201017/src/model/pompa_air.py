@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Final
 
 from src.model.alat_tani import AlatTani
+from src.model.galat import BarisPendataanRusak, DataTidakValid
 
 
 class PompaAir(AlatTani):
@@ -17,7 +18,7 @@ class PompaAir(AlatTani):
         super().__init__(kode, nama, tarif_harian)
 
         if debit <= 0:
-            raise ValueError(
+            raise DataTidakValid(
                 f"debit harus lebih dari nol, diterima {debit}"
             )
 
@@ -32,10 +33,13 @@ class PompaAir(AlatTani):
         bagian = [nilai.strip() for nilai in baris.split(",")]
 
         if len(bagian) != 4:
-            raise ValueError("Baris CSV PompaAir harus memiliki 4 kolom")
+            raise BarisPendataanRusak("Baris CSV PompaAir harus memiliki 4 kolom")
 
         kode, nama, tarif, debit = bagian
-        return cls(kode, nama, int(tarif), int(debit))
+        try:
+            return cls(kode, nama, int(tarif), int(debit))
+        except ValueError as penyebab:
+            raise BarisPendataanRusak("Data angka pada baris CSV PompaAir tidak sah") from penyebab
 
     def konsumsi_solar_harian(self) -> int:
         """Perkiraan pemakaian solar dalam liter untuk satu hari."""

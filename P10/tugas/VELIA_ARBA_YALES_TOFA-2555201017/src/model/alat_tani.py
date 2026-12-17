@@ -75,16 +75,14 @@ class AlatTani(ABC):
         try:
             bersih = teks.strip().replace("Rp", "").replace(".", "")
             nominal = int(bersih)
-
-            if nominal <= 0:
-                raise ValueError("Nominal harus lebih dari nol")
-
-            return nominal
-
         except ValueError as penyebab:
             raise TarifTidakValid(
                 f"Format tarif rupiah tidak sah: '{teks}'"
             ) from penyebab
+
+        if nominal <= 0:
+            raise TarifTidakValid("Nominal harus lebih dari nol")
+        return nominal
 
     def keterangan(self) -> str:
         return f"[{self._kode}] {self._nama}"

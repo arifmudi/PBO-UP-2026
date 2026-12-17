@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from src.model.galat import DataTidakValid
 from src.model.pegawai import Pegawai
 
 
@@ -8,7 +9,7 @@ class PenyusunLaporan:
 
     def __init__(self, pegawai: list[Pegawai]) -> None:
         if not pegawai:
-            raise ValueError("Daftar pegawai tidak boleh kosong")
+            raise DataTidakValid("Daftar pegawai tidak boleh kosong")
         self._pegawai = list(pegawai)
 
     def rekap_penghasilan(self) -> list[tuple[str, int]]:

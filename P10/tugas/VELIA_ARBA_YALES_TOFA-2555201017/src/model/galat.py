@@ -45,3 +45,27 @@ class BatasAlatTerlampaui(AturanUsahaDilanggar):
 
 class TransaksiTerkunci(AturanUsahaDilanggar):
     """Transaksi sudah terkunci."""
+
+# Galat khusus untuk pengelolaan Kios pada Tugas 4.
+class KodeBarangTidakValid(DataTidakValid):
+    """Kode barang kosong atau tidak sesuai."""
+
+
+class NamaBarangTidakValid(DataTidakValid):
+    """Nama barang kosong atau tidak sesuai."""
+
+
+class HargaBarangTidakValid(DataTidakValid):
+    """Harga barang bukan nominal positif yang sah."""
+
+
+class JumlahBarangTidakValid(DataTidakValid):
+    """Jumlah barang yang dimasukkan bukan bilangan positif."""
+
+
+class BarangTidakDitemukan(AturanUsahaDilanggar):
+    """Barang yang diminta belum terdaftar di kios."""
+
+
+class StokTidakCukup(AturanUsahaDilanggar):
+    """Stok barang tidak mencukupi jumlah pembelian."""

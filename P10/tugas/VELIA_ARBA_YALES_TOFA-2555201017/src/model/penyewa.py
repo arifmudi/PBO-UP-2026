@@ -1,5 +1,7 @@
 """Model domain: petani yang menyewa alat dari UPJA."""
+
 from src.model.alamat import Alamat
+from src.model.galat import DataTidakValid, NikTidakValid, TeleponTidakValid
 
 
 class Penyewa:
@@ -7,9 +9,9 @@ class Penyewa:
 
     def __init__(self, nik: str, nama: str, alamat: Alamat, telepon: str = "-") -> None:
         if len(nik) != 16 or not nik.isdigit():
-            raise ValueError(f"NIK harus 16 digit angka, diterima '{nik}'")
+            raise NikTidakValid(f"NIK harus 16 digit angka, diterima '{nik}'")
         if not nama.strip():
-            raise ValueError("nama tidak boleh kosong")
+            raise DataTidakValid("nama tidak boleh kosong")
         self._nik = nik
         self._nama = nama
         self._alamat = alamat
@@ -28,7 +30,7 @@ class Penyewa:
     @nama.setter
     def nama(self, nilai: str) -> None:
         if not nilai.strip():
-            raise ValueError("nama tidak boleh kosong")
+            raise DataTidakValid("nama tidak boleh kosong")
         self._nama = nilai
 
     @property
@@ -48,7 +50,7 @@ class Penyewa:
             self._telepon = "-"
             return
         if not bersih.isdigit() or len(bersih) < 10:
-            raise ValueError(f"nomor telepon tidak sah, diterima '{nilai}'")
+            raise TeleponTidakValid(f"nomor telepon tidak sah, diterima '{nilai}'")
         self._telepon = nilai
 
     def identitas(self) -> str:

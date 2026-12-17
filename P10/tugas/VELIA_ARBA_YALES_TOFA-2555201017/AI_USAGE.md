@@ -1,20 +1,20 @@
-﻿# AI Usage Documentation
+# Dokumentasi Penggunaan AI
 
-## AI Tool Used
-ChatGPT (OpenAI)
+## Alat yang Digunakan
+ChatGPT (OpenAI).
 
-## Purpose of AI Usage
-AI was used as a supporting tool during the development of the P07 project.
+## Tujuan Penggunaan
+AI digunakan sebagai pendamping belajar saat memahami dan memperbaiki penerapan exception handling pada tugas P10.
 
-## Areas of Assistance
-1. Explaining object-oriented programming concepts used in P07.
-2. Providing guidance on code implementation and organization.
-3. Helping identify and understand programming errors during debugging.
-4. Explaining test results and type-checking results.
-5. Providing guidance on Git commands and project version control.
+## Bentuk Bantuan
+1. Membantu meninjau hierarki exception dan pemilihan jenis galat.
+2. Membantu menemukan penggunaan `raise ValueError` yang perlu diganti dengan exception khusus.
+3. Memberi masukan untuk penerapan `raise ... from`, context manager, dan penerjemah pesan galat.
+4. Membantu menyusun skenario pengujian dan memahami hasil pemeriksaan.
+5. Membantu meninjau perintah Git untuk memperbarui Pull Request P10.
 
-## Student Responsibility
-All suggestions provided by AI were reviewed and evaluated by the student. The student was responsible for implementing, understanding, and testing the project code.
+## Tanggung Jawab Mahasiswa
+Saran AI diperiksa dan diuji kembali pada proyek. Mahasiswa bertanggung jawab memahami kode, meninjau perubahan, menjalankan pengujian, dan memastikan hasil akhir sesuai ketentuan praktikum.
 
-## Declaration
-AI was used as a learning and development assistant, not as a replacement for the student's own understanding and responsibility.
+## Pernyataan
+AI digunakan sebagai alat bantu belajar dan debugging, bukan sebagai pengganti pemahaman maupun tanggung jawab mahasiswa.

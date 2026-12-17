@@ -8,6 +8,7 @@ from src.model.galat import (
     NikTidakValid,
     HariTidakValid,
     TeleponTidakValid,
+    BarisPendataanRusak,
     AlatSudahAdaDalamSewa,
     BatasAlatTerlampaui,
     TransaksiTerkunci,
@@ -30,6 +31,7 @@ def test_semua_galat_data_mewarisi_data_tidak_valid() -> None:
     assert issubclass(NikTidakValid, DataTidakValid)
     assert issubclass(HariTidakValid, DataTidakValid)
     assert issubclass(TeleponTidakValid, DataTidakValid)
+    assert issubclass(BarisPendataanRusak, DataTidakValid)
 
 
 def test_galat_aturan_usaha_mewarisi_sipala_error() -> None:
