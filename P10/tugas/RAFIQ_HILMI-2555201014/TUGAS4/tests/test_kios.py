@@ -2,7 +2,6 @@
 """Pengujian untuk model Kios."""
 
 import pytest
-
 from src.model.galat import (
     MarginKeuntunganTidakTerpenuhiError,
     StokTidakMencukupiError,

@@ -12,7 +12,7 @@ from src.ui.perintah_konsol import PerintahKonsol
 
 
 def main() -> None:
-    """Menjalankan program daftar harga sewa alat tani."""
+    """Menjalankan contoh penggunaan daftar harga sewa alat tani."""
     alat: list[Sewaan] = [
         Traktor("TR-01", "Traktor Kubota", 150_000, 45),
         PompaAir("PA-01", "Pompa Air Honda", 80_000, 100),
@@ -28,15 +28,16 @@ def main() -> None:
     print("Persentase:", sebagai_teks(0.15))
     print("Daftar nilai:", sebagai_teks([150000, 0.15]))
 
-    print("\nKetik 'bantuan' untuk melihat perintah.")
-    while True:
-        masukan = input("\nPerintah: ").strip()
+    contoh_perintah = [
+        "bantuan",
+        "daftar 1",
+        "harga TR-01 1",
+        "termurah 1",
+    ]
 
-        if masukan.lower() in ("keluar", "exit"):
-            print("Program selesai.")
-            break
-
-        print(perintah.jalankan(masukan))
+    for teks in contoh_perintah:
+        print(f"\nPerintah: {teks}")
+        print(perintah.jalankan(teks))
 
 
 if __name__ == "__main__":
