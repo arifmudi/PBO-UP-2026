@@ -2,12 +2,11 @@
 """Pengujian untuk kelas Sewa dan BarisSewa."""
 
 import pytest
-
 from src.model.alamat import Alamat
 from src.model.alat_tani import AlatTani
 from src.model.baris_sewa import BarisSewa
-from src.model.perontok import Perontok
 from src.model.penyewa import Penyewa
+from src.model.perontok import Perontok
 from src.model.sewa import Sewa
 from src.model.status_sewa import StatusSewa
 from src.model.traktor import Traktor
