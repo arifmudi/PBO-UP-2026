@@ -3,13 +3,13 @@ from src.model.daftar_harga import DaftarHarga
 from src.model.gerobak_dorong import GerobakDorong
 from src.model.perontok import Perontok
 from src.model.pompa_air import PompaAir
+from src.model.sewaan import Sewaan
 from src.model.traktor import Traktor
 from src.ui.perintah_konsol import PerintahKonsol
-from src.model.sewaan import Sewaan
 
 
 def main() -> None:
-    """Menjalankan program daftar harga sewa alat pertanian."""
+    """Memperagakan beberapa perintah daftar harga sewa alat pertanian."""
 
     alat: list[Sewaan] = [
         Traktor("TR-01", "Traktor Roda Dua Kubota", 150_000, 8),
@@ -21,21 +21,17 @@ def main() -> None:
     daftar = DaftarHarga(alat)
     konsol = PerintahKonsol(daftar)
 
-    print("=== SISTEM DAFTAR HARGA SEWA ALAT PERTANIAN ===")
-    print("Ketik 'bantuan' untuk melihat daftar perintah.")
-    print("Ketik 'keluar' untuk mengakhiri program.")
+    print("=== DEMO SISTEM DAFTAR HARGA SEWA ALAT PERTANIAN ===")
 
-    while True:
-        try:
-            perintah = input("\nPerintah: ").strip()
-        except EOFError:
-            print("\nProgram selesai.")
-            break
+    contoh_perintah = [
+        "bantuan",
+        "daftar 1",
+        "harga PA-01 2",
+        "termurah 3",
+    ]
 
-        if perintah.lower() == "keluar":
-            print("Program selesai.")
-            break
-
+    for perintah in contoh_perintah:
+        print(f"\n> {perintah}")
         print(konsol.jalankan(perintah))
 
 
