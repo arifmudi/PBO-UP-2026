@@ -1,6 +1,10 @@
 
 import pytest
+
 from src.model.daftar_harga import DaftarHarga
+from src.model.pegawai.pegawai_honorer import PegawaiHonorer
+from src.model.pegawai.pegawai_kontrak import PegawaiKontrak
+from src.model.pegawai.pegawai_tetap import PegawaiTetap
 from src.model.perontok import Perontok
 from src.model.pompa_air import PompaAir
 from src.model.traktor import Traktor
@@ -16,6 +20,24 @@ def konsol() -> PerintahKonsol:
         Perontok("PR-01", "Perontok", 50_000, 500),
     ]
     return PerintahKonsol(DaftarHarga(alat))
+
+
+@pytest.fixture
+def konsol_dengan_pegawai() -> PerintahKonsol:
+    """Menyediakan konsol dengan data pegawai."""
+    alat = [
+        Traktor("TR-01", "Traktor", 150_000, 8),
+        PompaAir("PA-01", "Pompa Air", 75_000, 100),
+        Perontok("PR-01", "Perontok", 50_000, 500),
+    ]
+
+    pegawai = [
+        PegawaiTetap("001", "Andi", 3_000_000, 500_000),
+        PegawaiHonorer("002", "Siti", 25_000, 80),
+        PegawaiKontrak("003", "Rina", 3_000_000, 200_000),
+    ]
+
+    return PerintahKonsol(DaftarHarga(alat), pegawai)
 
 
 def test_perintah_kosong(konsol: PerintahKonsol) -> None:
@@ -112,3 +134,25 @@ def test_perintah_termurah_hari_bukan_angka(
     assert konsol.jalankan("termurah besok") == (
         "Perintah 'termurah' tidak dikenal."
     )
+
+
+def test_perintah_laporan(
+    konsol_dengan_pegawai: PerintahKonsol,
+) -> None:
+    hasil = konsol_dengan_pegawai.jalankan("laporan")
+
+    assert "=== LAPORAN PENGHASILAN PEGAWAI ===" in hasil
+    assert "Andi: Rp3.500.000" in hasil
+    assert "Siti: Rp2.000.000" in hasil
+    assert "Rina: Rp3.500.000" in hasil
+    assert "Penghasilan tertinggi: Andi" in hasil
+    assert "Penghasilan terendah: Siti" in hasil
+    assert "Total penghasilan: Rp9.000.000" in hasil
+
+
+def test_perintah_laporan_tanpa_data_pegawai(
+    konsol: PerintahKonsol,
+) -> None:
+    hasil = konsol.jalankan("laporan")
+
+    assert hasil == "Belum ada data pegawai untuk dilaporkan."
