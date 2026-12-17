@@ -3,6 +3,8 @@
 
 import pytest
 
+from src.format_nilai import baca_rupiah
+from src.model.exception import TarifTidakValid
 from src.model.kios import Kios
 from src.model.kios_exception import (
     BarisPendataanRusak,
@@ -70,6 +72,19 @@ def test_konversi_harga_gagal_menyimpan_cause() -> None:
         Kios.dari_baris("P001;Pupuk;sepuluh;12000;20")
 
     assert isinstance(hasil.value.__cause__, ValueError)
+
+
+def test_baca_rupiah_menyimpan_value_error_sebagai_cause() -> None:
+    """Memastikan ValueError tersimpan dalam __cause__."""
+    with pytest.raises(TarifTidakValid) as hasil:
+        baca_rupiah("bukan-angka")
+
+    assert isinstance(hasil.value.__cause__, ValueError)
+
+
+def test_baca_rupiah_mengubah_teks_menjadi_angka() -> None:
+    """Memastikan teks rupiah berhasil dikonversi."""
+    assert baca_rupiah("Rp12.000") == 12000
 
 
 def test_data_kios_mewarisi_value_error() -> None:
