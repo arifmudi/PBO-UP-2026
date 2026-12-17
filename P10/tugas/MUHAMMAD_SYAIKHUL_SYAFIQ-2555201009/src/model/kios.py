@@ -1,19 +1,29 @@
 
 """Model kios UMKM yang menjual produk pertanian."""
 
-from typing import Final
+from contextlib import contextmanager
+from typing import Final, Iterator
 
-from src.model.galat import BarisPendataanRusak, DataTidakValid
+from src.model.galat_kios import (
+    BarisProdukRusak,
+    HargaJualTidakWajar,
+    HargaModalTidakValid,
+    KodeProdukDuplikat,
+    KodeProdukTidakValid,
+    NamaProdukTidakValid,
+    ProdukTidakDitemukan,
+)
 
 
 class Kios:
-    """Mewakili satu produk yang dijual oleh kios."""
+    """Mewakili produk dan mengelola daftar produk yang dijual oleh kios."""
 
     PERSEN_MINIMUM_LABA: Final[int] = 10
     HARGA_MINIMUM: Final[int] = 1_000
     PEMISAH_BARIS: Final[str] = ";"
 
     _jumlah_produk: int = 0
+    _produk: dict[str, "Kios"] = {}
 
     def __init__(
         self,
@@ -22,21 +32,28 @@ class Kios:
         harga_modal: int,
         harga_jual: int,
     ) -> None:
-        if not kode.strip():
-            raise DataTidakValid("kode produk tidak boleh kosong")
-        if not nama.strip():
-            raise DataTidakValid("nama produk tidak boleh kosong")
+        kode = kode.strip()
+        nama = nama.strip()
+
+        if not kode:
+            raise KodeProdukTidakValid("kode produk tidak boleh kosong")
+        if not nama:
+            raise NamaProdukTidakValid("nama produk tidak boleh kosong")
         if harga_modal < self.HARGA_MINIMUM:
-            raise DataTidakValid("harga modal terlalu rendah")
+            raise HargaModalTidakValid("harga modal terlalu rendah")
         if not self.harga_jual_wajar(harga_modal, harga_jual):
-            raise DataTidakValid(
+            raise HargaJualTidakWajar(
                 "harga jual harus memenuhi modal dan laba minimum"
             )
+        if kode in Kios._produk:
+            raise KodeProdukDuplikat(f"kode produk {kode} sudah digunakan")
 
-        self._kode = kode.strip()
-        self._nama = nama.strip()
+        self._kode = kode
+        self._nama = nama
         self._harga_modal = harga_modal
         self._harga_jual = harga_jual
+
+        Kios._produk[kode] = self
         Kios._jumlah_produk += 1
 
     @property
@@ -71,14 +88,48 @@ class Kios:
 
     @classmethod
     def jumlah_produk(cls) -> int:
-        return cls._jumlah_produk
+        return len(Kios._produk)
+
+    @classmethod
+    def cari_produk(cls, kode: str) -> Kios:
+        produk = Kios._produk.get(kode.strip())
+        if produk is None:
+            raise ProdukTidakDitemukan(
+                f"produk dengan kode {kode} tidak ditemukan"
+            )
+        return produk
+
+    @classmethod
+    def hapus_produk(cls, kode: str) -> None:
+        kode = kode.strip()
+        if kode not in Kios._produk:
+            raise ProdukTidakDitemukan(
+                f"produk dengan kode {kode} tidak ditemukan"
+            )
+
+        del Kios._produk[kode]
+        Kios._jumlah_produk = len(Kios._produk)
+
+    @classmethod
+    @contextmanager
+    def transaksi(cls) -> Iterator[None]:
+        """Mengembalikan daftar produk ke keadaan awal jika transaksi gagal."""
+        produk_awal = Kios._produk.copy()
+        jumlah_awal = Kios._jumlah_produk
+
+        try:
+            yield
+        except Exception:
+            Kios._produk = produk_awal
+            Kios._jumlah_produk = jumlah_awal
+            raise
 
     @classmethod
     def dari_baris(cls, baris: str) -> Kios:
         bagian = baris.strip().split(cls.PEMISAH_BARIS)
 
         if len(bagian) != 4:
-            raise BarisPendataanRusak(
+            raise BarisProdukRusak(
                 "baris produk harus berisi 4 kolom: "
                 "kode;nama;harga_modal;harga_jual"
             )
@@ -90,16 +141,11 @@ class Kios:
             bagian[3].strip(),
         )
 
-        if not kode or not nama:
-            raise DataTidakValid(
-                "kode dan nama produk tidak boleh kosong"
-            )
-
         try:
             harga_modal = int(modal_teks)
             harga_jual = int(jual_teks)
         except ValueError as penyebab:
-            raise BarisPendataanRusak(
+            raise BarisProdukRusak(
                 "harga harus berupa bilangan bulat"
             ) from penyebab
 
