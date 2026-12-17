@@ -1,4 +1,3 @@
-
 """Program utama untuk demonstrasi P04, P07, dan P09."""
 
 from src.format_nilai import sebagai_teks
@@ -51,25 +50,22 @@ def demonstrasi_format_nilai() -> None:
 
 
 def jalankan_konsol(daftar: DaftarHarga) -> None:
-    """Menerima dan menjalankan perintah pengguna."""
+    """Memperagakan beberapa perintah contoh pada konsol."""
     perintah = PerintahKonsol(daftar)
 
-    print("\n=== Konsol Daftar Harga ===")
-    print("Ketik 'bantuan' untuk melihat perintah.")
-    print("Ketik 'keluar' untuk mengakhiri program.")
+    print("\n=== Demonstrasi Konsol Daftar Harga ===")
 
-    while True:
-        try:
-            masukan = input("> ").strip()
-        except EOFError:
-            print("\nInput interaktif tidak tersedia. Konsol dihentikan.")
-            break
+    contoh_perintah = (
+        "bantuan",
+        "daftar 3",
+        "harga TR-03 2",
+        "termurah 1",
+        "stok",
+    )
 
-        if masukan.lower() == "keluar":
-            print("Program selesai.")
-            break
-
-        print(perintah.jalankan(masukan))
+    for contoh in contoh_perintah:
+        print(f"> {contoh}")
+        print(perintah.jalankan(contoh))
 
 
 def main() -> None:
