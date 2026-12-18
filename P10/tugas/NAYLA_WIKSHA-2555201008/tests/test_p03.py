@@ -1,5 +1,3 @@
-import inspect
-
 import pytest
 from src.model.alamat import Alamat
 from src.model.alat_tani import AlatTani
@@ -56,7 +54,8 @@ def test_alamat_tidak_bisa_diubah() -> None:
 
 
 def test_alat_tani_bersifat_abstrak() -> None:
-    assert inspect.isabstract(AlatTani)
+    with pytest.raises(TypeError):
+        AlatTani("AT-01", "Alat", 150_000)  # type: ignore[abstract]
 
 
 def test_tarif_awal() -> None:
