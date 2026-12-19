@@ -21,7 +21,7 @@ class TransaksiKios:
         """Mengembalikan daftar produk dalam transaksi."""
         return self._produk
 
-    def __enter__(self) -> "TransaksiKios":
+    def __enter__(self) -> TransaksiKios:
         """Menyimpan kondisi awal seluruh produk."""
         self._daftar_awal = self._produk.copy()
 
@@ -53,6 +53,7 @@ class TransaksiKios:
             for item, cadangan in zip(
                 self._daftar_awal,
                 self._cadangan,
+                strict=True,
             ):
                 (
                     item._kode,

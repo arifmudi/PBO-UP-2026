@@ -1,8 +1,9 @@
+
 class SipalaError(Exception):
     """Kelas dasar untuk seluruh kesalahan khusus aplikasi Sipala."""
 
 
-class DataTidakValid(SipalaError, ValueError):
+class DataTidakValid(SipalaError, ValueError):  # noqa: N818
     """Kesalahan ketika bentuk atau isi data masukan tidak valid."""
 
 
@@ -26,7 +27,7 @@ class BarisPendataanRusak(DataTidakValid):
     """Baris data CSV tidak dapat dibaca."""
 
 
-class AturanUsahaDilanggar(SipalaError):
+class AturanUsahaDilanggar(SipalaError):  # noqa: N818
     """Kesalahan ketika transaksi melanggar aturan usaha."""
 
 

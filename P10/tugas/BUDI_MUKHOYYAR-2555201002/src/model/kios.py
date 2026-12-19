@@ -19,6 +19,7 @@ class Kios:
     MARGIN_MINIMUM_PERSEN: Final[int] = 10
     HARGA_MINIMUM: Final[int] = 1
     STOK_MINIMUM: Final[int] = 0
+    JUMLAH_KOLOM_DATA: Final[int] = 5
 
     _jumlah_terdaftar: int = 0
 
@@ -75,11 +76,11 @@ class Kios:
         return cls._jumlah_terdaftar
 
     @classmethod
-    def dari_baris(cls, baris: str) -> "Kios":
+    def dari_baris(cls, baris: str) -> Kios:
         """Membuat produk dari teks kode;nama;modal;jual;stok."""
         bagian = [item.strip() for item in baris.split(";")]
 
-        if len(bagian) != 5:
+        if len(bagian) != cls.JUMLAH_KOLOM_DATA:
             raise BarisPendataanRusak(
                 "baris harus berisi kode;nama;modal;jual;stok"
             )
@@ -103,7 +104,10 @@ class Kios:
         harga_jual: int,
     ) -> bool:
         """Memeriksa margin harga produk."""
-        if harga_modal < 1 or harga_jual < 1:
+        if (
+            harga_modal < Kios.HARGA_MINIMUM
+            or harga_jual < Kios.HARGA_MINIMUM
+        ):
             return False
 
         return (

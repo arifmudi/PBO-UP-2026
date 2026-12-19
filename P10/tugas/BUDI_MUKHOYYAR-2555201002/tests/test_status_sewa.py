@@ -1,6 +1,5 @@
 
 import pytest
-
 from src.model.status_sewa import StatusSewa
 
 

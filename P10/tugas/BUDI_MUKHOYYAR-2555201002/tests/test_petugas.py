@@ -1,3 +1,4 @@
+
 """Pengujian untuk kelas Petugas dan objek nilai PeriodeTugas."""
 
 import dataclasses
@@ -17,7 +18,11 @@ def test_cetak_identitas() -> None:
     """Menguji format string identitas petugas."""
     periode = PeriodeTugas("Senin", "Jumat")
     petugas = Petugas("Aidiel Putra Perdana", "Operator", periode, 150000)
-    assert petugas.cetak_identitas() == "Aidiel Putra Perdana (Operator) [Senin s.d Jumat] — Tarif: Rp 150.000"
+
+    assert petugas.cetak_identitas() == (
+        "Aidiel Putra Perdana (Operator) "
+        "[Senin s.d Jumat] — Tarif: Rp 150.000"
+    )
 
 
 def test_parameter_default() -> None:
@@ -38,18 +43,18 @@ def test_tarif_minus_ditolak_lewat_setter() -> None:
     """Membuktikan setter menolak nilai minus dan nilai lama tetap utuh."""
     periode = PeriodeTugas("Senin", "Jumat")
     petugas = Petugas("Budi", "Admin", periode, 100000)
-    
+
     with pytest.raises(ValueError):
         petugas.tarif_per_jam = -10000
-    
-    assert petugas.tarif_per_jam == 100000  # Nilai lama tidak berubah
+
+    assert petugas.tarif_per_jam == 100000
 
 
 def test_nama_tidak_punya_setter() -> None:
     """Membuktikan property nama bersifat baca-saja (tidak bisa diubah)."""
     periode = PeriodeTugas("Senin", "Jumat")
     petugas = Petugas("Budi", "Admin", periode, 100000)
-    
+
     with pytest.raises(AttributeError):
         petugas.nama = "Joko"  # type: ignore[misc]
 

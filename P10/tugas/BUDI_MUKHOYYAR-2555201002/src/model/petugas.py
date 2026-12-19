@@ -1,3 +1,4 @@
+
 """Model domain: petugas UPJA yang melayani penyewaan."""
 
 from dataclasses import dataclass
@@ -19,6 +20,8 @@ class PeriodeTugas:
 
 class Petugas:
     """Petugas UPJA yang melayani penyewaan alat pertanian."""
+
+    TARIF_MAKSIMUM: int = 1_000_000
 
     def __init__(
         self,
@@ -60,8 +63,10 @@ class Petugas:
     def tarif_per_jam(self, nilai: int) -> None:
         if nilai <= 0:
             raise DataTidakValid(f"tarif harus lebih dari nol, diterima {nilai}")
-        if nilai > 1_000_000:
+
+        if nilai > self.TARIF_MAKSIMUM:
             raise DataTidakValid(f"tarif tidak wajar, diterima {nilai}")
+
         self._tarif_per_jam = nilai
 
     def hitung_pendapatan(self, jumlah_jam: int) -> int:

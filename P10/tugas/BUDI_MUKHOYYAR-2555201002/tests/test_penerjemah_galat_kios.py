@@ -2,18 +2,18 @@
 """Pengujian penerjemah galat Kios."""
 
 import pytest
-
 from src.model.kios_exception import (
     BarisPendataanRusak,
     HargaProdukTidakValid,
-    KodeProdukTidakValid,
     KiosError,
+    KodeProdukTidakValid,
     MarginTidakMemenuhi,
     NamaProdukTidakValid,
     StokProdukTidakValid,
     StokTidakCukup,
 )
 from src.model.penerjemah_galat_kios import terjemahkan_galat_kios
+
 
 @pytest.mark.parametrize(
     ("galat", "pesan"),

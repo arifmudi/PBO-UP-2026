@@ -2,7 +2,6 @@
 """Pengujian context manager transaksi Kios."""
 
 import pytest
-
 from src.model.kios import Kios
 from src.model.transaksi_kios import TransaksiKios
 
@@ -29,20 +28,19 @@ def test_transaksi_gagal_mengembalikan_semua_perubahan() -> None:
     daftar = [produk]
     jumlah_awal = Kios.jumlah_terdaftar()
 
-    with pytest.raises(RuntimeError, match="transaksi gagal"):
-        with TransaksiKios(daftar):
-            produk._kode = "P999"
-            produk._nama = "Nama Berubah"
-            produk._harga_modal = 20000
-            produk._harga_jual = 25000
-            produk._stok = 0
+    with pytest.raises(RuntimeError, match="transaksi gagal"), TransaksiKios(daftar):
+        produk._kode = "P999"
+        produk._nama = "Nama Berubah"
+        produk._harga_modal = 20000
+        produk._harga_jual = 25000
+        produk._stok = 0
 
-            daftar.append(
-                Kios("P002", "Benih Jagung", 20000, 25000, 15)
-            )
-            daftar.remove(produk)
+        daftar.append(
+            Kios("P002", "Benih Jagung", 20000, 25000, 15)
+        )
+        daftar.remove(produk)
 
-            raise RuntimeError("transaksi gagal")
+        raise RuntimeError("transaksi gagal")
 
     assert daftar == [produk_awal]
     assert produk._kode == "P001"
@@ -57,9 +55,8 @@ def test_transaksi_meneruskan_exception_asli() -> None:
     produk = buat_produk()
     galat = RuntimeError("galat asli")
 
-    with pytest.raises(RuntimeError) as hasil:
-        with TransaksiKios([produk]):
-            raise galat
+    with pytest.raises(RuntimeError) as hasil, TransaksiKios([produk]):
+        raise galat
 
     assert hasil.value is galat
 

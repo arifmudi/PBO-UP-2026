@@ -1,3 +1,4 @@
+
 """Model domain: petani yang menyewa alat dari UPJA."""
 
 from src.model.alamat import Alamat
@@ -7,9 +8,21 @@ from src.model.exception import NikTidakValid, TeleponTidakValid
 class Penyewa:
     """Identitas seorang petani yang menyewa alat dari UPJA."""
 
-    def __init__(self, nik: str, nama: str, alamat: Alamat, telepon: str = "-") -> None:
-        if len(nik) != 16 or not nik.isdigit():
-            raise NikTidakValid(f"NIK harus 16 digit angka, diterima '{nik}'")
+    PANJANG_NIK: int = 16
+    PANJANG_MINIMUM_TELEPON: int = 10
+
+    def __init__(
+        self,
+        nik: str,
+        nama: str,
+        alamat: Alamat,
+        telepon: str = "-",
+    ) -> None:
+        if len(nik) != self.PANJANG_NIK or not nik.isdigit():
+            raise NikTidakValid(
+                f"NIK harus 16 digit angka, diterima '{nik}'"
+            )
+
         self._nik = nik
         self._nama = nama
         self._alamat = alamat
@@ -33,13 +46,19 @@ class Penyewa:
     @telepon.setter
     def telepon(self, nilai: str) -> None:
         bersih = nilai.replace("-", "").replace(" ", "")
-        if bersih == "" or bersih == "-":
+
+        if bersih in {"", "-"}:
             self._telepon = "-"
             return
-        if not bersih.isdigit() or len(bersih) < 10:
+
+        if (
+            not bersih.isdigit()
+            or len(bersih) < self.PANJANG_MINIMUM_TELEPON
+        ):
             raise TeleponTidakValid(
                 f"nomor telepon tidak sah, diterima '{nilai}'"
             )
+
         self._telepon = nilai
 
     def identitas(self) -> str:
