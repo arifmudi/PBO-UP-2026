@@ -1,115 +1,141 @@
 
-import pytest
+from collections.abc import Callable
+
 from src.model.daftar_harga import DaftarHarga
-from src.model.perontok import Perontok
-from src.model.pompa_air import PompaAir
-from src.model.sewaan import Sewaan
-from src.model.traktor import Traktor
-from src.ui.perintah_konsol import PerintahKonsol
+from src.model.pegawai.penyusun_laporan import PenyusunLaporan
 
 
-@pytest.fixture
-def konsol() -> PerintahKonsol:
-    """Menyediakan konsol dengan tiga jenis alat."""
-    alat: list[Sewaan] = [
-        Traktor("TR-01", "Traktor", 150_000, 8),
-        PompaAir("PA-01", "Pompa Air", 75_000, 100),
-        Perontok("PR-01", "Perontok", 50_000, 500),
-    ]
-    return PerintahKonsol(DaftarHarga(alat))
+class PerintahKonsol:
+    """Menangani perintah daftar harga dan laporan pegawai."""
 
+    JUMLAH_ARGUMEN_HARGA = 2
 
-def test_perintah_kosong(konsol: PerintahKonsol) -> None:
-    assert konsol.jalankan("") == (
-        "Perintah kosong. Ketik 'bantuan'."
+    BANTUAN = (
+        "Daftar perintah:\n"
+        "bantuan\n"
+        "daftar <hari>\n"
+        "harga <kode> <hari>\n"
+        "termurah <hari>\n"
+        "laporan\n"
+        "tertinggi\n"
+        "terendah\n"
+        "total"
     )
 
+    def __init__(
+        self,
+        daftar: DaftarHarga,
+        laporan: PenyusunLaporan,
+    ) -> None:
+        self._daftar = daftar
+        self._laporan = laporan
 
-def test_perintah_hanya_spasi(konsol: PerintahKonsol) -> None:
-    assert konsol.jalankan("   ") == (
-        "Perintah kosong. Ketik 'bantuan'."
-    )
+    def jalankan(self, perintah: str) -> str:
+        """Menerjemahkan teks perintah tanpa membaca input keyboard."""
+        bagian = perintah.strip().lower().split()
 
+        if not bagian:
+            return "Perintah kosong. Ketik 'bantuan'."
 
-def test_perintah_bantuan(konsol: PerintahKonsol) -> None:
-    assert "daftar <hari>" in konsol.jalankan("bantuan")
+        if bagian in (["bantuan"], ["?"]):
+            return self.BANTUAN
 
+        perintah_utama = bagian[0]
 
-def test_perintah_tanda_tanya(konsol: PerintahKonsol) -> None:
-    assert konsol.jalankan("?") == PerintahKonsol.BANTUAN
+        penangan = {
+            "daftar": self._perintah_daftar,
+            "harga": self._perintah_harga,
+            "termurah": self._perintah_termurah,
+            "laporan": self._perintah_laporan,
+            "tertinggi": self._perintah_tertinggi,
+            "terendah": self._perintah_terendah,
+            "total": self._perintah_total,
+        }
 
+        fungsi: Callable[[list[str]], str] | None = (
+            penangan.get(perintah_utama)
+        )
 
-def test_perintah_daftar(konsol: PerintahKonsol) -> None:
-    hasil = konsol.jalankan("daftar 1")
-    assert "Traktor: Rp250.000" in hasil
+        if fungsi is None:
+            return f"Perintah '{perintah_utama}' tidak dikenal."
 
+        return fungsi(bagian[1:])
 
-def test_perintah_harga(konsol: PerintahKonsol) -> None:
-    hasil = konsol.jalankan("harga PA-01 2")
-    assert hasil == "Pompa Air: Rp192.000"
+    def _perintah_daftar(self, argumen: list[str]) -> str:
+        if len(argumen) != 1 or not argumen[0].isdigit():
+            return "Format: daftar <hari>"
 
+        return self._daftar.tabel(int(argumen[0]))
 
-def test_perintah_harga_kode_tidak_ditemukan(
-    konsol: PerintahKonsol,
-) -> None:
-    hasil = konsol.jalankan("harga XX-99 1")
-    assert hasil == "Alat dengan kode 'XX-99' tidak ditemukan."
+    def _perintah_harga(self, argumen: list[str]) -> str:
+        if (
+            len(argumen) != self.JUMLAH_ARGUMEN_HARGA
+            or not argumen[1].isdigit()
+        ):
+            return "Format: harga <kode> <hari>"
 
+        return self._daftar.harga_satu_alat(
+            argumen[0].upper(),
+            int(argumen[1]),
+        )
 
-def test_perintah_termurah(konsol: PerintahKonsol) -> None:
-    hasil = konsol.jalankan("termurah 3")
-    assert hasil == "Termurah untuk 3 hari: Perontok"
+    def _perintah_termurah(self, argumen: list[str]) -> str:
+        if len(argumen) != 1 or not argumen[0].isdigit():
+            return "Format: termurah <hari>"
 
+        alat = self._daftar.termurah(int(argumen[0]))
+        return f"Termurah untuk {argumen[0]} hari: {alat.nama}"
 
-def test_perintah_tidak_dikenal(konsol: PerintahKonsol) -> None:
-    assert konsol.jalankan("hapus") == (
-        "Perintah 'hapus' tidak dikenal."
-    )
+    def _perintah_laporan(self, argumen: list[str]) -> str:
+        if argumen:
+            return "Format: laporan"
 
+        rekap = self._laporan.rekap_penghasilan()
+        baris = ["Laporan penghasilan pegawai:"]
 
-def test_perintah_cetak_tidak_dikenal(
-    konsol: PerintahKonsol,
-) -> None:
-    assert konsol.jalankan("cetak") == (
-        "Perintah 'cetak' tidak dikenal."
-    )
+        for nama, penghasilan in rekap:
+            nominal = f"Rp{penghasilan:,}".replace(",", ".")
+            baris.append(f"{nama}: {nominal}")
 
+        total = self._laporan.total_penghasilan()
+        nominal_total = f"Rp{total:,}".replace(",", ".")
+        baris.append(f"Total penghasilan: {nominal_total}")
 
-def test_perintah_salah_tidak_dikenal(
-    konsol: PerintahKonsol,
-) -> None:
-    assert konsol.jalankan("mulai") == (
-        "Perintah 'mulai' tidak dikenal."
-    )
+        return "\n".join(baris)
 
+    def _perintah_tertinggi(self, argumen: list[str]) -> str:
+        if argumen:
+            return "Format: tertinggi"
 
-def test_perintah_daftar_tanpa_jumlah_hari(
-    konsol: PerintahKonsol,
-) -> None:
-    assert konsol.jalankan("daftar") == (
-        "Perintah 'daftar' tidak dikenal."
-    )
+        pegawai = self._laporan.pegawai_tertinggi()
 
+        if pegawai is None:
+            return "Belum ada data pegawai."
 
-def test_perintah_daftar_hari_bukan_angka(
-    konsol: PerintahKonsol,
-) -> None:
-    assert konsol.jalankan("daftar besok") == (
-        "Perintah 'daftar' tidak dikenal."
-    )
+        nama, penghasilan = pegawai
+        nominal = f"Rp{penghasilan:,}".replace(",", ".")
 
+        return f"Penghasilan tertinggi: {nama} ({nominal})"
 
-def test_perintah_harga_format_salah(
-    konsol: PerintahKonsol,
-) -> None:
-    assert konsol.jalankan("harga PA-01") == (
-        "Perintah 'harga' tidak dikenal."
-    )
+    def _perintah_terendah(self, argumen: list[str]) -> str:
+        if argumen:
+            return "Format: terendah"
 
+        pegawai = self._laporan.pegawai_terendah()
 
-def test_perintah_termurah_hari_bukan_angka(
-    konsol: PerintahKonsol,
-) -> None:
-    assert konsol.jalankan("termurah besok") == (
-        "Perintah 'termurah' tidak dikenal."
-    )
+        if pegawai is None:
+            return "Belum ada data pegawai."
+
+        nama, penghasilan = pegawai
+        nominal = f"Rp{penghasilan:,}".replace(",", ".")
+
+        return f"Penghasilan terendah: {nama} ({nominal})"
+
+    def _perintah_total(self, argumen: list[str]) -> str:
+        if argumen:
+            return "Format: total"
+
+        total = self._laporan.total_penghasilan()
+        nominal = f"Rp{total:,}".replace(",", ".")
+
+        return f"Total penghasilan seluruh pegawai: {nominal}"

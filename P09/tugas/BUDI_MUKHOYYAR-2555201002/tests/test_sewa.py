@@ -1,6 +1,5 @@
-
+﻿
 import pytest
-
 from src.model.alamat import Alamat
 from src.model.baris_sewa import BarisSewa
 from src.model.penyewa import Penyewa
@@ -93,5 +92,6 @@ def test_sewa_selesai_tidak_bisa_ditambah_alat() -> None:
 def test_status_sewa_hanya_menerima_enum() -> None:
     sewa = Sewa("SW-006", buat_penyewa())
 
-    with pytest.raises(ValueError):
+    with pytest.raises(TypeError):
         sewa.status = "selesai"  # type: ignore[assignment]
+

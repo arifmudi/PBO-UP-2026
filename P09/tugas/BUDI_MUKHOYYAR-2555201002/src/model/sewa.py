@@ -34,7 +34,8 @@ class Sewa:
     @status.setter
     def status(self, nilai: StatusSewa) -> None:
         if not isinstance(nilai, StatusSewa):
-            raise ValueError("status harus menggunakan StatusSewa")
+            raise TypeError("status harus menggunakan StatusSewa")
+
         self._status = nilai
 
     @property

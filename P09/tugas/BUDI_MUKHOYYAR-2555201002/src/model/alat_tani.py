@@ -10,11 +10,13 @@ class AlatTani(ABC):
     TARIF_MAKSIMUM: Final[int] = 5_000_000
     PERSEN_DENDA_HARIAN: Final[int] = 10
     PEMISAH_BARIS: Final[str] = ";"
+    JUMLAH_KOLOM_CSV_DASAR: Final[int] = 3
     _jumlah_terdaftar: int = 0
 
     def __init__(self, kode: str, nama: str, tarif_harian: int) -> None:
         if not kode.strip():
             raise ValueError("kode alat tidak boleh kosong")
+
         self._kode = kode
         self._nama = nama
         self._tarif_harian = 0
@@ -48,19 +50,23 @@ class AlatTani(ABC):
         return cls._jumlah_terdaftar
 
     @classmethod
-    def dari_baris_csv(cls, baris: str) -> "AlatTani":
+    def dari_baris_csv(cls, baris: str) -> AlatTani:
         """Membuat objek AlatTani dari baris data."""
         bagian = baris.split(cls.PEMISAH_BARIS)
-        if len(bagian) != 3:
+
+        if len(bagian) != cls.JUMLAH_KOLOM_CSV_DASAR:
             raise ValueError(
                 "Baris harus berisi kode, nama, dan tarif harian."
             )
 
         kode, nama, tarif_teks = bagian
+
         try:
             tarif = int(tarif_teks)
         except ValueError as exc:
-            raise ValueError("Tarif harian harus berupa angka.") from exc
+            raise ValueError(
+                "Tarif harian harus berupa angka."
+            ) from exc
 
         return cls(kode.strip(), nama.strip(), tarif)
 
