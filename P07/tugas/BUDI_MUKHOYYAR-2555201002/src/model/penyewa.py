@@ -1,4 +1,5 @@
-"""Model domain: petani yang menyewa alat dari UPJA."""
+
+from typing import Final
 
 from src.model.alamat import Alamat
 
@@ -6,9 +7,21 @@ from src.model.alamat import Alamat
 class Penyewa:
     """Identitas seorang petani yang menyewa alat dari UPJA."""
 
-    def __init__(self, nik: str, nama: str, alamat: Alamat, telepon: str = "-") -> None:
-        if len(nik) != 16 or not nik.isdigit():
-            raise ValueError(f"NIK harus 16 digit angka, diterima '{nik}'")
+    PANJANG_NIK: Final[int] = 16
+    PANJANG_TELEPON_MINIMUM: Final[int] = 10
+
+    def __init__(
+        self,
+        nik: str,
+        nama: str,
+        alamat: Alamat,
+        telepon: str = "-",
+    ) -> None:
+        if len(nik) != self.PANJANG_NIK or not nik.isdigit():
+            raise ValueError(
+                f"NIK harus 16 digit angka, diterima '{nik}'"
+            )
+
         self._nik = nik
         self._nama = nama
         self._alamat = alamat
@@ -32,11 +45,19 @@ class Penyewa:
     @telepon.setter
     def telepon(self, nilai: str) -> None:
         bersih = nilai.replace("-", "").replace(" ", "")
-        if bersih == "" or bersih == "-":
+
+        if not bersih:
             self._telepon = "-"
             return
-        if not bersih.isdigit() or len(bersih) < 10:
-            raise ValueError(f"nomor telepon tidak sah, diterima '{nilai}'")
+
+        if (
+            not bersih.isdigit()
+            or len(bersih) < self.PANJANG_TELEPON_MINIMUM
+        ):
+            raise ValueError(
+                f"nomor telepon tidak sah, diterima '{nilai}'"
+            )
+
         self._telepon = nilai
 
     def identitas(self) -> str:
@@ -46,4 +67,5 @@ class Penyewa:
         """Mengembalikan keterangan cara menghubungi penyewa."""
         if self._telepon == "-":
             return f"{self._nama} belum mencantumkan nomor telepon"
+
         return f"{self._nama} dapat dihubungi di {self._telepon}"

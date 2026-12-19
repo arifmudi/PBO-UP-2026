@@ -27,31 +27,33 @@ class PerintahKonsol:
 
     def jalankan(self, perintah: str) -> str:
         """Menerjemahkan teks perintah yang diberikan sebagai parameter."""
-        match perintah.strip().lower().split():
+        bagian = perintah.strip().lower().split()
+        hasil = "Perintah tidak dikenal."
+
+        match bagian:
             case []:
-                return "Perintah kosong. Ketik 'bantuan'."
+                hasil = "Perintah kosong. Ketik 'bantuan'."
 
             case ["bantuan"] | ["?"]:
-                return PerintahKonsol.BANTUAN
+                hasil = PerintahKonsol.BANTUAN
 
             case ["daftar", hari] if hari.isdigit():
-                return self._daftar.tabel(int(hari))
+                hasil = self._daftar.tabel(int(hari))
 
             case ["harga", kode, hari] if hari.isdigit():
-                return self._harga_satu_alat(kode.upper(), int(hari))
+                hasil = self._harga_satu_alat(kode.upper(), int(hari))
 
             case ["termurah", hari] if hari.isdigit():
                 alat = self._daftar.termurah(int(hari))
-                return f"Termurah untuk {hari} hari: {alat.nama}"
+                hasil = f"Termurah untuk {hari} hari: {alat.nama}"
 
             case ["laporan"]:
-                return self._buat_laporan()
+                hasil = self._buat_laporan()
 
             case [perintah_pertama, *_]:
-                return f"Perintah '{perintah_pertama}' tidak dikenal."
+                hasil = f"Perintah '{perintah_pertama}' tidak dikenal."
 
-            case _:
-                return "Perintah tidak dikenal."
+        return hasil
 
     def _harga_satu_alat(self, kode: str, jumlah_hari: int) -> str:
         return self._daftar.harga_satu_alat(kode, jumlah_hari)

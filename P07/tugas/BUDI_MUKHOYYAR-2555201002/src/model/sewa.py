@@ -14,12 +14,12 @@ class Sewa:
         self._nomor = nomor
         self._penyewa = penyewa # asosiasi
         self._baris: list[BarisSewa] = [] # komposisi
-        
-    @property    
+
+    @property
     def baris(self) -> tuple[BarisSewa, ...]:
         """Dikembalikan sebagai tuple agar tidak dapat diubah dari luar."""
         return tuple(self._baris)
-    
+
     def tambah_alat(self, alat: AlatTani, jumlah_hari: int) -> None:
         if len(self._baris) >= Sewa.BATAS_ALAT_PER_SEWA:
             raise ValueError("Jumlah alat yang disewa telah mencapai batas maksimum")
@@ -31,7 +31,7 @@ class Sewa:
     def total(self) -> int:
         """Menjumlahkan seluruh subtotal baris."""
         return sum(baris.subtotal() for baris in self._baris)
-    
+
     def nota(self) -> str:
         """Menyusun nota lengkap transaksi ini."""
         judul = f"NOTA SEWA {self._nomor}"

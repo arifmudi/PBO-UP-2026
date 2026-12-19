@@ -1,22 +1,21 @@
 
-from typing import Final
-
-"""Model domain: alat yang disewakan UPJA."""
+from typing import ClassVar, Final
 
 
 class AlatTani:
     """Satu unit alat pertanian beserta tarif hariannya."""
 
-    # Konstanta kelas
     TARIF_MINIMUM: Final[int] = 10_000
     TARIF_MAKSIMUM: Final[int] = 5_000_000
     PERSEN_DENDA_HARIAN: Final[int] = 10
     PEMISAH_BARIS: Final[str] = ";"
+    JUMLAH_BAGIAN_CSV: ClassVar[int] = 3
     _jumlah_terdaftar: int = 0
 
     def __init__(self, kode: str, nama: str, tarif_harian: int) -> None:
         if not kode.strip():
             raise ValueError("kode alat tidak boleh kosong")
+
         self._kode = kode
         self._nama = nama
         self._tarif_harian = 0
@@ -28,13 +27,12 @@ class AlatTani:
         """Mengembalikan jumlah alat yang sudah pernah dibuat."""
         return cls._jumlah_terdaftar
 
-    
     @classmethod
-    def dari_baris_csv(cls, baris: str) -> "AlatTani":
+    def dari_baris_csv(cls, baris: str) -> AlatTani:
         """Membuat objek AlatTani dari baris data."""
         bagian = baris.split(cls.PEMISAH_BARIS)
 
-        if len(bagian) != 3:
+        if len(bagian) != cls.JUMLAH_BAGIAN_CSV:
             raise ValueError(
                 "Baris harus berisi kode, nama, dan tarif harian."
             )
@@ -44,10 +42,11 @@ class AlatTani:
         try:
             tarif = int(tarif_teks)
         except ValueError as exc:
-            raise ValueError("Tarif harian harus berupa angka.") from exc
+            raise ValueError(
+                "Tarif harian harus berupa angka."
+            ) from exc
 
         return cls(kode.strip(), nama.strip(), tarif)
-
 
     @staticmethod
     def tarif_wajar(nilai: int) -> bool:
@@ -87,13 +86,13 @@ class AlatTani:
                 "dan "
                 f"{AlatTani.format_rupiah(AlatTani.TARIF_MAKSIMUM)}."
             )
+
         self._tarif_harian = nilai
 
     def biaya_sewa(self, jumlah_hari: int) -> int:
         """Menghitung biaya sewa untuk sejumlah hari tertentu."""
         return self._tarif_harian * jumlah_hari
 
-    
     def denda_keterlambatan(self, hari_terlambat: int) -> int:
         """Menghitung denda berdasarkan jumlah hari keterlambatan."""
         return (
@@ -102,7 +101,6 @@ class AlatTani:
             * hari_terlambat
             // 100
         )
-
 
     def keterangan(self) -> str:
         """Mengembalikan baris keterangan alat untuk daftar sewa."""
@@ -115,15 +113,18 @@ class AlatTani:
 
     def __repr__(self) -> str:
         """Untuk dibaca pemrogram: dipakai saat menampilkan isi koleksi."""
-        return (f"{type(self).__name__}(kode={self._kode!r}, "
-                f"nama={self._nama!r}, tarif_harian={self._tarif_harian!r})")
+        return (
+            f"{type(self).__name__}(kode={self._kode!r}, "
+            f"nama={self._nama!r}, tarif_harian={self._tarif_harian!r})"
+        )
 
     def __eq__(self, lain: object) -> bool:
-        """Dua alat dianggap sama bila kodenya sama, karena kode itu identitas."""
+        """Dua alat dianggap sama bila kodenya sama."""
         if not isinstance(lain, AlatTani):
             return NotImplemented
+
         return self._kode == lain._kode
 
     def __hash__(self) -> int:
-        """Wajib ditulis bersama __eq__ agar alat tetap dapat dimasukkan set/dict."""
+        """Menghasilkan hash berdasarkan kode alat."""
         return hash(self._kode)
