@@ -29,7 +29,7 @@ class Sewa:
         self._status = StatusSewa.DIPESAN
         self._cadangan_baris: list[BarisSewa] | None = None
 
-    def __enter__(self) -> "Sewa":
+    def __enter__(self) -> Sewa:
         """Menyimpan kondisi daftar alat sebelum transaksi berlangsung."""
         self._cadangan_baris = list(self._baris)
         return self

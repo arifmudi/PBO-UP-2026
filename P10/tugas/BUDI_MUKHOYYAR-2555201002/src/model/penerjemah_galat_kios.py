@@ -4,8 +4,8 @@
 from src.model.kios_exception import (
     BarisPendataanRusak,
     HargaProdukTidakValid,
-    KodeProdukTidakValid,
     KiosError,
+    KodeProdukTidakValid,
     MarginTidakMemenuhi,
     NamaProdukTidakValid,
     StokProdukTidakValid,
@@ -15,28 +15,39 @@ from src.model.kios_exception import (
 
 def terjemahkan_galat_kios(galat: KiosError) -> str:
     """Mengubah galat Kios menjadi pesan yang mudah dipahami."""
-    if isinstance(galat, KodeProdukTidakValid):
-        return "Kode produk tidak boleh kosong atau tidak valid."
+    daftar_pesan: tuple[tuple[type[KiosError], str], ...] = (
+        (
+            KodeProdukTidakValid,
+            "Kode produk tidak boleh kosong atau tidak valid.",
+        ),
+        (
+            NamaProdukTidakValid,
+            "Nama produk tidak boleh kosong atau tidak valid.",
+        ),
+        (
+            BarisPendataanRusak,
+            "Format data produk rusak. Periksa kembali lima kolom data.",
+        ),
+        (
+            HargaProdukTidakValid,
+            "Harga produk harus berupa bilangan bulat yang valid.",
+        ),
+        (
+            StokProdukTidakValid,
+            "Stok produk tidak boleh bernilai negatif.",
+        ),
+        (
+            MarginTidakMemenuhi,
+            "Harga jual belum memenuhi margin keuntungan minimum.",
+        ),
+        (
+            StokTidakCukup,
+            "Stok produk tidak mencukupi permintaan.",
+        ),
+    )
 
-    if isinstance(galat, NamaProdukTidakValid):
-        return "Nama produk tidak boleh kosong atau tidak valid."
+    for jenis_galat, pesan in daftar_pesan:
+        if isinstance(galat, jenis_galat):
+            return pesan
 
-    if isinstance(galat, BarisPendataanRusak):
-        return "Format data produk rusak. Periksa kembali lima kolom data."
-
-    if isinstance(galat, HargaProdukTidakValid):
-        return "Harga produk harus berupa bilangan bulat yang valid."
-
-    if isinstance(galat, StokProdukTidakValid):
-        return "Stok produk tidak boleh bernilai negatif."
-
-    if isinstance(galat, MarginTidakMemenuhi):
-        return "Harga jual belum memenuhi margin keuntungan minimum."
-
-    if isinstance(galat, StokTidakCukup):
-        return "Stok produk tidak mencukupi permintaan."
-
-    if isinstance(galat, KiosError):
-        return "Terjadi kesalahan dalam pengelolaan Kios."
-
-    return "Terjadi kesalahan yang tidak diketahui."
+    return "Terjadi kesalahan dalam pengelolaan Kios."

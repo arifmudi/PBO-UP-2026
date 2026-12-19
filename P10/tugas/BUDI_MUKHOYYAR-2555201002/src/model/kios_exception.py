@@ -6,11 +6,11 @@ class KiosError(Exception):
     """Induk seluruh galat dalam pengelolaan Kios."""
 
 
-class DataKiosTidakValid(KiosError, ValueError):
+class DataKiosTidakValid(KiosError, ValueError):  # noqa: N818
     """Galat akibat bentuk atau isi data produk tidak valid."""
 
 
-class AturanKiosDilanggar(KiosError):
+class AturanKiosDilanggar(KiosError):  # noqa: N818
     """Galat akibat pelanggaran aturan usaha Kios."""
 
 

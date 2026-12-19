@@ -33,4 +33,3 @@ def test_debit_nol_ditolak() -> None:
 def test_debit_minus_ditolak() -> None:
     with pytest.raises(ValueError):
         PompaAir("PA-01", "Pompa Air", 100_000, -10)
-        

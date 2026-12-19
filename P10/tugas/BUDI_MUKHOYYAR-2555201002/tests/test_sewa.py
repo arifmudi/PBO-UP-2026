@@ -1,6 +1,5 @@
 
 import pytest
-
 from src.model.alamat import Alamat
 from src.model.baris_sewa import BarisSewa
 from src.model.exception import (

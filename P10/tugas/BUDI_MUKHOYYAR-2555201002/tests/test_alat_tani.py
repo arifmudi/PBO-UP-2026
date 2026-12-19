@@ -2,7 +2,6 @@
 """Pengujian untuk kelas abstrak AlatTani."""
 
 import pytest
-
 from src.model.alat_tani import AlatTani
 from src.model.pompa_air import PompaAir
 from src.model.traktor import Traktor

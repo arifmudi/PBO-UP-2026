@@ -2,7 +2,6 @@
 """Pengujian model produk Kios."""
 
 import pytest
-
 from src.format_nilai import baca_rupiah
 from src.model.exception import TarifTidakValid
 from src.model.kios import Kios
@@ -10,8 +9,8 @@ from src.model.kios_exception import (
     BarisPendataanRusak,
     DataKiosTidakValid,
     HargaProdukTidakValid,
-    KodeProdukTidakValid,
     KiosError,
+    KodeProdukTidakValid,
     MarginTidakMemenuhi,
     NamaProdukTidakValid,
     StokProdukTidakValid,
