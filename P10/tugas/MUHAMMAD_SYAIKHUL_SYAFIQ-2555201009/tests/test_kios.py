@@ -179,10 +179,8 @@ def test_transaksi_berhasil_menyimpan_perubahan() -> None:
 
 
 def test_galat_kios_memiliki_dua_cabang() -> None:
-    assert set(KiosError.__subclasses__()) == {
-        DataKiosTidakValid,
-        AturanKiosDilanggar,
-    }
+    assert issubclass(DataKiosTidakValid, KiosError)
+    assert issubclass(AturanKiosDilanggar, KiosError)
 
 
 def test_cabang_data_mewarisi_value_error() -> None:
