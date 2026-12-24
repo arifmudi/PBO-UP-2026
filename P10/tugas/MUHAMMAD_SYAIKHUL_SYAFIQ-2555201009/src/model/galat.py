@@ -42,4 +42,4 @@ class BatasAlatTerlampaui(AturanUsahaDilanggar):
 
 
 class TransaksiTerkunci(AturanUsahaDilanggar):
-    """Transaksi sudah selesai atau dibatalkan.""" 
+    """Transaksi sudah selesai atau dibatalkan."""
