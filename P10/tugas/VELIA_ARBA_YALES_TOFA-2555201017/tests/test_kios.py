@@ -1,15 +1,16 @@
 import pytest
 
 from src.model.galat import (
-    AturanUsahaDilanggar,
     BarangTidakDitemukan,
-    DataTidakValid,
     HargaBarangTidakValid,
     JumlahBarangTidakValid,
     KodeBarangTidakValid,
     NamaBarangTidakValid,
-    SipalaError,
+    KiosBusinessError,
+    KiosDataError,
+    KiosError,
     StokTidakCukup,
+    SipalaError,
 )
 from src.model.kios import Kios, terjemahkan_galat
 
@@ -92,13 +93,17 @@ def test_transaksi_berhasil_menyimpan_perubahan() -> None:
 
 
 def test_data_tidak_valid_juga_merupakan_value_error() -> None:
-    assert issubclass(DataTidakValid, ValueError)
-    assert issubclass(KodeBarangTidakValid, SipalaError)
+    assert issubclass(KiosDataError, KiosError)
+    assert issubclass(KiosDataError, ValueError)
+    assert issubclass(KodeBarangTidakValid, KiosError)
+    assert not issubclass(KodeBarangTidakValid, SipalaError)
 
 
 def test_pelanggaran_aturan_bukan_value_error() -> None:
-    assert issubclass(AturanUsahaDilanggar, SipalaError)
-    assert not issubclass(AturanUsahaDilanggar, ValueError)
+    assert issubclass(KiosBusinessError, KiosError)
+    assert not issubclass(KiosBusinessError, ValueError)
+    assert issubclass(StokTidakCukup, KiosBusinessError)
+    assert not issubclass(StokTidakCukup, SipalaError)
 
 
 def test_penerjemah_menampilkan_pesan_khusus() -> None:
@@ -111,5 +116,5 @@ def test_penerjemah_memisahkan_dua_cabang() -> None:
         KodeBarangTidakValid("kode kosong")
     )
     assert "aturan kios" in terjemahkan_galat(
-        AturanUsahaDilanggar("aturan")
+        KiosBusinessError("aturan")
     )

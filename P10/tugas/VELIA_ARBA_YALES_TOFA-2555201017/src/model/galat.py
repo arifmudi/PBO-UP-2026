@@ -46,26 +46,38 @@ class BatasAlatTerlampaui(AturanUsahaDilanggar):
 class TransaksiTerkunci(AturanUsahaDilanggar):
     """Transaksi sudah terkunci."""
 
-# Galat khusus untuk pengelolaan Kios pada Tugas 4.
-class KodeBarangTidakValid(DataTidakValid):
+# Hierarki galat Kios berdiri sendiri dan tidak menjadi turunan SipalaError.
+class KiosError(Exception):
+    """Exception dasar khusus untuk pengelolaan Kios."""
+
+
+class KiosDataError(KiosError, ValueError):
+    """Kesalahan data pada pengelolaan Kios."""
+
+
+class KiosBusinessError(KiosError):
+    """Pelanggaran aturan usaha pada pengelolaan Kios."""
+
+
+class KodeBarangTidakValid(KiosDataError):
     """Kode barang kosong atau tidak sesuai."""
 
 
-class NamaBarangTidakValid(DataTidakValid):
+class NamaBarangTidakValid(KiosDataError):
     """Nama barang kosong atau tidak sesuai."""
 
 
-class HargaBarangTidakValid(DataTidakValid):
+class HargaBarangTidakValid(KiosDataError):
     """Harga barang bukan nominal positif yang sah."""
 
 
-class JumlahBarangTidakValid(DataTidakValid):
+class JumlahBarangTidakValid(KiosDataError):
     """Jumlah barang yang dimasukkan bukan bilangan positif."""
 
 
-class BarangTidakDitemukan(AturanUsahaDilanggar):
+class BarangTidakDitemukan(KiosBusinessError):
     """Barang yang diminta belum terdaftar di kios."""
 
 
-class StokTidakCukup(AturanUsahaDilanggar):
+class StokTidakCukup(KiosBusinessError):
     """Stok barang tidak mencukupi jumlah pembelian."""

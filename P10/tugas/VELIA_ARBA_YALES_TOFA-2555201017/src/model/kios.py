@@ -6,14 +6,14 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from src.model.galat import (
-    AturanUsahaDilanggar,
     BarangTidakDitemukan,
-    DataTidakValid,
     HargaBarangTidakValid,
     JumlahBarangTidakValid,
     KodeBarangTidakValid,
     NamaBarangTidakValid,
-    SipalaError,
+    KiosBusinessError,
+    KiosDataError,
+    KiosError,
     StokTidakCukup,
 )
 
@@ -58,7 +58,7 @@ class Kios:
         if stok <= 0:
             raise JumlahBarangTidakValid("Stok awal harus lebih dari nol.")
         if kode in self._barang:
-            raise AturanUsahaDilanggar(f"Barang dengan kode {kode} sudah terdaftar.")
+            raise KiosBusinessError(f"Barang dengan kode {kode} sudah terdaftar.")
         self._barang[kode] = (nama, harga, stok)
 
     def tambah_stok(self, kode: str, jumlah: int) -> None:
@@ -110,7 +110,7 @@ class Kios:
             raise
 
 
-def terjemahkan_galat(galat: SipalaError) -> str:
+def terjemahkan_galat(galat: KiosError) -> str:
     """Mengubah jenis galat menjadi pesan yang mudah dipahami pemilik kios."""
     try:
         raise galat
@@ -126,9 +126,9 @@ def terjemahkan_galat(galat: SipalaError) -> str:
         return "Barang belum terdaftar. Periksa kode barang atau daftarkan dahulu."
     except StokTidakCukup:
         return "Stok tidak mencukupi. Kurangi jumlah pembelian atau tambah stok."
-    except DataTidakValid:
+    except KiosDataError:
         return "Data yang dimasukkan belum benar. Silakan periksa kembali."
-    except AturanUsahaDilanggar:
+    except KiosBusinessError:
         return "Transaksi tidak dapat dilakukan karena aturan kios."
-    except SipalaError:
+    except KiosError:
         return "Terjadi kendala pada kios. Silakan hubungi pengelola."
