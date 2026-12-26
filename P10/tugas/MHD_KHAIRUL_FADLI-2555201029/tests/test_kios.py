@@ -1,4 +1,4 @@
-﻿"""Pengujian model Kios dan hierarki galat P10."""
+"""Pengujian model Kios dan hierarki galat P10."""
 
 import pytest
 from src.model.kios import (
@@ -8,12 +8,12 @@ from src.model.kios import (
     HargaModalTidakValid,
     InventarisKios,
     Kios,
+    KiosError,
     KodeProdukTidakValid,
     MarginTidakTerpenuhi,
     NamaProdukTidakValid,
     ProdukSudahTerdaftar,
     ProdukTidakDitemukan,
-    SipalaError,
     StokTidakValid,
     TransaksiTerkunci,
     baca_rupiah,
@@ -109,12 +109,12 @@ def test_baca_rupiah_menyimpan_cause() -> None:
 
 
 def test_data_tidak_valid_memiliki_dua_induk() -> None:
-    assert issubclass(DataTidakValid, SipalaError)
+    assert issubclass(DataTidakValid, KiosError)
     assert issubclass(DataTidakValid, ValueError)
 
 
 def test_aturan_usaha_bukan_value_error() -> None:
-    assert issubclass(AturanUsahaDilanggar, SipalaError)
+    assert issubclass(AturanUsahaDilanggar, KiosError)
     assert not issubclass(AturanUsahaDilanggar, ValueError)
 
 

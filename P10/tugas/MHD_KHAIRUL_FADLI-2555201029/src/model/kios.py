@@ -5,11 +5,11 @@ from contextlib import contextmanager
 from typing import Final
 
 
-class SipalaError(Exception):
+class KiosError(Exception):
     """Induk seluruh galat domain."""
 
 
-class DataTidakValid(SipalaError, ValueError):  # noqa: N818
+class DataTidakValid(KiosError, ValueError):  # noqa: N818
     """Induk galat data yang tidak valid."""
 
 
@@ -33,7 +33,7 @@ class BarisPendataanRusak(DataTidakValid):
     """Format baris pendataan tidak valid."""
 
 
-class AturanUsahaDilanggar(SipalaError):  # noqa: N818
+class AturanUsahaDilanggar(KiosError):  # noqa: N818
     """Induk pelanggaran aturan usaha."""
 
 
@@ -262,7 +262,7 @@ def pesan_untuk_pemilik(galat: Exception) -> str:
         (TransaksiTerkunci, "Selesaikan transaksi yang sedang berjalan."),
         (DataTidakValid, "Data produk tidak valid."),
         (AturanUsahaDilanggar, "Operasi tidak sesuai aturan usaha kios."),
-        (SipalaError, "Terjadi kesalahan pada kegiatan kios."),
+        (KiosError, "Terjadi kesalahan pada kegiatan kios."),
     )
 
     for jenis_galat, pesan in penerjemah:
