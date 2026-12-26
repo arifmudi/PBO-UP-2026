@@ -1,19 +1,18 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from typing import Any, cast
 
 import pytest
-
 from src.model.alat_tani import AlatTani
-from src.model.traktor import Traktor
-from src.model.pompa_air import PompaAir
 from src.model.perontok import Perontok
+from src.model.pompa_air import PompaAir
+from src.model.traktor import Traktor
 
 
 class AlatTaniUji(AlatTani):
     """Kelas konkret untuk menguji fitur yang diwariskan dari AlatTani."""
 
-    def biaya_tambahan(self, jumlah_hari: int) -> int:
+    def biaya_tambahan(self, _jumlah_hari: int) -> int:
         return 0
 
     def syarat_pemakaian(self) -> str:

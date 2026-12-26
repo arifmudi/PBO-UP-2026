@@ -5,6 +5,8 @@ from typing import Final
 from src.model.alat_tani import AlatTani
 from src.model.galat import BarisPendataanRusak, DataTidakValid
 
+JUMLAH_KOLOM_CSV: Final[int] = 4
+
 
 class PompaAir(AlatTani):
     """Pompa air bermesin. Penyewa dikenakan biaya solar sesuai debitnya."""
@@ -32,14 +34,18 @@ class PompaAir(AlatTani):
     def from_baris_csv(cls, baris: str) -> PompaAir:
         bagian = [nilai.strip() for nilai in baris.split(",")]
 
-        if len(bagian) != 4:
-            raise BarisPendataanRusak("Baris CSV PompaAir harus memiliki 4 kolom")
+        if len(bagian) != JUMLAH_KOLOM_CSV:
+            raise BarisPendataanRusak(
+                "Baris CSV PompaAir harus memiliki 4 kolom"
+            )
 
         kode, nama, tarif, debit = bagian
         try:
             return cls(kode, nama, int(tarif), int(debit))
         except ValueError as penyebab:
-            raise BarisPendataanRusak("Data angka pada baris CSV PompaAir tidak sah") from penyebab
+            raise BarisPendataanRusak(
+                "Data angka pada baris CSV PompaAir tidak sah"
+            ) from penyebab
 
     def konsumsi_solar_harian(self) -> int:
         """Perkiraan pemakaian solar dalam liter untuk satu hari."""

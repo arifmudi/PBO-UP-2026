@@ -14,31 +14,26 @@ class PerintahLaporan:
 
         match bagian:
             case ["rekap"]:
-                hasil = self._laporan.rekap_penghasilan()
-                return "\n".join(
+                hasil = "\n".join(
                     f"{nama}: Rp{penghasilan:,}"
-                    for nama, penghasilan in hasil
+                    for nama, penghasilan in self._laporan.rekap_penghasilan()
                 )
-
             case ["tertinggi"]:
                 nama, penghasilan = self._laporan.penghasilan_tertinggi()
-                return f"{nama}: Rp{penghasilan:,}"
-
+                hasil = f"{nama}: Rp{penghasilan:,}"
             case ["terendah"]:
                 nama, penghasilan = self._laporan.penghasilan_terendah()
-                return f"{nama}: Rp{penghasilan:,}"
-
+                hasil = f"{nama}: Rp{penghasilan:,}"
             case ["total"]:
-                return f"Total penghasilan: Rp{self._laporan.total_penghasilan():,}"
-
+                hasil = f"Total penghasilan: Rp{self._laporan.total_penghasilan():,}"
             case ["bantuan"]:
-                return (
+                hasil = (
                     "Perintah tersedia: rekap, tertinggi, "
                     "terendah, total, bantuan"
                 )
-
             case [nama_perintah, *_] if nama_perintah:
-                return f"Perintah tidak dikenal: {nama_perintah}"
-
+                hasil = f"Perintah tidak dikenal: {nama_perintah}"
             case _:
-                return "Perintah tidak boleh kosong."
+                hasil = "Perintah tidak boleh kosong."
+
+        return hasil

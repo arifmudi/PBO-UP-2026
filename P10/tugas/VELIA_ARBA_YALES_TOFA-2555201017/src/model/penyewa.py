@@ -1,14 +1,19 @@
 """Model domain: petani yang menyewa alat dari UPJA."""
 
+from typing import Final
+
 from src.model.alamat import Alamat
 from src.model.galat import DataTidakValid, NikTidakValid, TeleponTidakValid
+
+PANJANG_NIK: Final[int] = 16
+MIN_DIGIT_TELEPON: Final[int] = 10
 
 
 class Penyewa:
     """Identitas seorang petani yang menyewa alat dari UPJA."""
 
     def __init__(self, nik: str, nama: str, alamat: Alamat, telepon: str = "-") -> None:
-        if len(nik) != 16 or not nik.isdigit():
+        if len(nik) != PANJANG_NIK or not nik.isdigit():
             raise NikTidakValid(f"NIK harus 16 digit angka, diterima '{nik}'")
         if not nama.strip():
             raise DataTidakValid("nama tidak boleh kosong")
@@ -46,10 +51,10 @@ class Penyewa:
     @telepon.setter
     def telepon(self, nilai: str) -> None:
         bersih = nilai.replace("-", "").replace(" ", "")
-        if bersih == "" or bersih == "-":
+        if bersih in {"", "-"}:
             self._telepon = "-"
             return
-        if not bersih.isdigit() or len(bersih) < 10:
+        if not bersih.isdigit() or len(bersih) < MIN_DIGIT_TELEPON:
             raise TeleponTidakValid(f"nomor telepon tidak sah, diterima '{nilai}'")
         self._telepon = nilai
 

@@ -1,8 +1,7 @@
 ﻿from __future__ import annotations
 
-from src.ui.perintah_konsol import terjemahkan_perintah
 from src.format_nilai import format_nilai
-
+from src.ui.perintah_konsol import terjemahkan_perintah
 
 # ==================================================
 # PENGUJIAN MATCH-CASE

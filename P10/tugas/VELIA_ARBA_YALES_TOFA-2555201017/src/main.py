@@ -1,12 +1,12 @@
 """Program utama P09: Abstraksi dan kontrak penyewaan."""
 
-from src.model.traktor import Traktor
-from src.model.pompa_air import PompaAir
-from src.model.perontok import Perontok
-from src.model.daftar_harga import DaftarHarga
-from src.model.sewaan import Sewaan
-from src.ui.perintah_konsol import terjemahkan_perintah
 from src.format_nilai import format_nilai
+from src.model.daftar_harga import DaftarHarga
+from src.model.perontok import Perontok
+from src.model.pompa_air import PompaAir
+from src.model.sewaan import Sewaan
+from src.model.traktor import Traktor
+from src.ui.perintah_konsol import terjemahkan_perintah
 
 
 def main() -> None:

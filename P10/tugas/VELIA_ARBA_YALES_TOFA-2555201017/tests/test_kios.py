@@ -1,16 +1,15 @@
 import pytest
-
 from src.model.galat import (
     BarangTidakDitemukan,
     HargaBarangTidakValid,
     JumlahBarangTidakValid,
-    KodeBarangTidakValid,
-    NamaBarangTidakValid,
     KiosBusinessError,
     KiosDataError,
     KiosError,
-    StokTidakCukup,
+    KodeBarangTidakValid,
+    NamaBarangTidakValid,
     SipalaError,
+    StokTidakCukup,
 )
 from src.model.kios import Kios, terjemahkan_galat
 
@@ -75,11 +74,10 @@ def test_penjualan_mengurangi_stok_dan_mencatat_riwayat() -> None:
 
 def test_transaksi_gagal_membatalkan_semua_perubahan() -> None:
     kios = buat_kios()
-    with pytest.raises(StokTidakCukup):
-        with kios.transaksi() as transaksi:
-            transaksi.jual("BRG-01", 4)
-            transaksi.tambah_stok("BRG-01", 2)
-            transaksi.jual("BRG-01", 20)
+    with pytest.raises(StokTidakCukup), kios.transaksi() as transaksi:
+        transaksi.jual("BRG-01", 4)
+        transaksi.tambah_stok("BRG-01", 2)
+        transaksi.jual("BRG-01", 20)
     assert kios.stok("BRG-01") == 10
     assert kios.penjualan == ()
 

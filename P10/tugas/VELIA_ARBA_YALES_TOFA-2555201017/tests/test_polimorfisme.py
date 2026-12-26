@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 import pytest
-
 from src.model.alat_tani import AlatTani
-from src.model.traktor import Traktor
-from src.model.pompa_air import PompaAir
-from src.model.perontok import Perontok
 from src.model.daftar_harga import DaftarHarga
+from src.model.gerobak_dorong import GerobakDorong
+from src.model.perontok import Perontok
+from src.model.pompa_air import PompaAir
 from src.model.sewaan import Sewaan
+from src.model.traktor import Traktor
 
 
 def buat_daftar() -> DaftarHarga:
@@ -75,7 +75,7 @@ def test_daftar_harga_menolak_hari_tidak_valid_pada_total() -> None:
 
 def test_daftar_harga_menggunakan_polimorfisme_subkelas_baru() -> None:
     class Penggiling(AlatTani):
-        def biaya_tambahan(self, jumlah_hari: int) -> int:
+        def biaya_tambahan(self, _jumlah_hari: int) -> int:
             return 0
 
         def syarat_pemakaian(self) -> str:
@@ -103,7 +103,6 @@ def test_daftar_harga_menyimpan_salinan_daftar() -> None:
     alat.clear()
 
     assert daftar.biaya_semua(1) == [("Traktor", 250_000)]
-from src.model.gerobak_dorong import GerobakDorong
 
 
 def test_gerobak_dorong_memenuhi_kontrak_sewaan() -> None:

@@ -1,9 +1,8 @@
 import pytest
-
 from src.model.alamat import Alamat
 from src.model.penyewa import Penyewa
-from src.model.traktor import Traktor
 from src.model.sewa import Sewa
+from src.model.traktor import Traktor
 
 
 def buat_sewa() -> Sewa:
@@ -23,10 +22,9 @@ def test_transaksi_mengembalikan_baris_jika_gagal() -> None:
     sewa = buat_sewa()
     sewa.tambah_alat(buat_traktor("TR-01"), 2)
 
-    with pytest.raises(RuntimeError):
-        with sewa.transaksi():
-            sewa.tambah_alat(buat_traktor("TR-02"), 3)
-            raise RuntimeError("Simulasi kegagalan")
+    with pytest.raises(RuntimeError), sewa.transaksi():
+        sewa.tambah_alat(buat_traktor("TR-02"), 3)
+        raise RuntimeError("Simulasi kegagalan")
 
     assert sewa.jumlah_alat() == 1
     assert sewa.baris[0].kode_alat == "TR-01"

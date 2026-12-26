@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+
 class Petugas:
     """Kelas untuk merepresentasikan data petugas penyewaan alat."""
 

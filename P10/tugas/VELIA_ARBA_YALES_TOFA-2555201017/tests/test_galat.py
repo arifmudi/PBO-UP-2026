@@ -1,16 +1,15 @@
 import pytest
-
 from src.model.alat_tani import AlatTani
 from src.model.galat import (
-    SipalaError,
-    DataTidakValid,
-    TarifTidakValid,
-    NikTidakValid,
-    HariTidakValid,
-    TeleponTidakValid,
-    BarisPendataanRusak,
     AlatSudahAdaDalamSewa,
+    BarisPendataanRusak,
     BatasAlatTerlampaui,
+    DataTidakValid,
+    HariTidakValid,
+    NikTidakValid,
+    SipalaError,
+    TarifTidakValid,
+    TeleponTidakValid,
     TransaksiTerkunci,
 )
 

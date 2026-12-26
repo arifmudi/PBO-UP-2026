@@ -5,6 +5,8 @@ from typing import Final
 from src.model.alat_tani import AlatTani
 from src.model.galat import BarisPendataanRusak, DataTidakValid
 
+JUMLAH_KOLOM_CSV: Final[int] = 4
+
 
 class Traktor(AlatTani):
     """Traktor roda dua. Wajib dioperasikan petugas UPJA."""
@@ -31,14 +33,18 @@ class Traktor(AlatTani):
     def from_baris_csv(cls, baris: str) -> Traktor:
         bagian = [nilai.strip() for nilai in baris.split(",")]
 
-        if len(bagian) != 4:
-            raise BarisPendataanRusak("Baris CSV Traktor harus memiliki 4 kolom")
+        if len(bagian) != JUMLAH_KOLOM_CSV:
+            raise BarisPendataanRusak(
+                "Baris CSV Traktor harus memiliki 4 kolom"
+            )
 
         kode, nama, tarif, tenaga_kuda = bagian
         try:
             return cls(kode, nama, int(tarif), int(tenaga_kuda))
         except ValueError as penyebab:
-            raise BarisPendataanRusak("Data angka pada baris CSV Traktor tidak sah") from penyebab
+            raise BarisPendataanRusak(
+                "Data angka pada baris CSV Traktor tidak sah"
+            ) from penyebab
 
     def biaya_tambahan(self, jumlah_hari: int) -> int:
         return self.ONGKOS_OPERATOR_HARIAN * jumlah_hari

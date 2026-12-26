@@ -1,6 +1,6 @@
-from __future__ import annotations
-
 """Model Kios: validasi barang, transaksi penjualan, dan pesan galat."""
+
+from __future__ import annotations
 
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -9,11 +9,11 @@ from src.model.galat import (
     BarangTidakDitemukan,
     HargaBarangTidakValid,
     JumlahBarangTidakValid,
-    KodeBarangTidakValid,
-    NamaBarangTidakValid,
     KiosBusinessError,
     KiosDataError,
     KiosError,
+    KodeBarangTidakValid,
+    NamaBarangTidakValid,
     StokTidakCukup,
 )
 
@@ -64,7 +64,9 @@ class Kios:
     def tambah_stok(self, kode: str, jumlah: int) -> None:
         """Menambah persediaan barang yang sudah terdaftar."""
         if jumlah <= 0:
-            raise JumlahBarangTidakValid("Jumlah penambahan stok harus lebih dari nol.")
+            raise JumlahBarangTidakValid(
+                "Jumlah penambahan stok harus lebih dari nol."
+            )
         if kode not in self._barang:
             raise BarangTidakDitemukan(f"Barang dengan kode {kode} belum terdaftar.")
         nama, harga, stok = self._barang[kode]
@@ -112,23 +114,36 @@ class Kios:
 
 def terjemahkan_galat(galat: KiosError) -> str:
     """Mengubah jenis galat menjadi pesan yang mudah dipahami pemilik kios."""
-    try:
-        raise galat
-    except KodeBarangTidakValid:
-        return "Kode barang belum benar. Periksa kembali kode yang dimasukkan."
-    except NamaBarangTidakValid:
-        return "Nama barang harus diisi terlebih dahulu."
-    except HargaBarangTidakValid:
-        return "Harga barang tidak valid. Masukkan nominal rupiah yang benar."
-    except JumlahBarangTidakValid:
-        return "Jumlah barang harus berupa angka lebih dari nol."
-    except BarangTidakDitemukan:
-        return "Barang belum terdaftar. Periksa kode barang atau daftarkan dahulu."
-    except StokTidakCukup:
-        return "Stok tidak mencukupi. Kurangi jumlah pembelian atau tambah stok."
-    except KiosDataError:
-        return "Data yang dimasukkan belum benar. Silakan periksa kembali."
-    except KiosBusinessError:
-        return "Transaksi tidak dapat dilakukan karena aturan kios."
-    except KiosError:
-        return "Terjadi kendala pada kios. Silakan hubungi pengelola."
+    pesan_galat = {
+        KodeBarangTidakValid: (
+            "Kode barang belum benar. Periksa kembali kode yang dimasukkan."
+        ),
+        NamaBarangTidakValid: "Nama barang harus diisi terlebih dahulu.",
+        HargaBarangTidakValid: (
+            "Harga barang tidak valid. Masukkan nominal rupiah yang benar."
+        ),
+        JumlahBarangTidakValid: (
+            "Jumlah barang harus berupa angka lebih dari nol."
+        ),
+        BarangTidakDitemukan: (
+            "Barang belum terdaftar. Periksa kode barang atau daftarkan dahulu."
+        ),
+        StokTidakCukup: (
+            "Stok tidak mencukupi. Kurangi jumlah pembelian atau tambah stok."
+        ),
+        KiosDataError: (
+            "Data yang dimasukkan belum benar. Silakan periksa kembali."
+        ),
+        KiosBusinessError: (
+            "Transaksi tidak dapat dilakukan karena aturan kios."
+        ),
+        KiosError: (
+            "Terjadi kendala pada kios. Silakan hubungi pengelola."
+        ),
+    }
+
+    for jenis_galat, pesan in pesan_galat.items():
+        if isinstance(galat, jenis_galat):
+            return pesan
+
+    return "Terjadi kendala pada kios. Silakan hubungi pengelola."

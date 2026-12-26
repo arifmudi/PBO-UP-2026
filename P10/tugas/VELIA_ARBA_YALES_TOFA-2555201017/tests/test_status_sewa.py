@@ -1,13 +1,12 @@
 """Pengujian status dan aturan perubahan transaksi penyewaan."""
 
 import pytest
-
 from src.model.alamat import Alamat
+from src.model.galat import TransaksiTerkunci
 from src.model.penyewa import Penyewa
-from src.model.traktor import Traktor
 from src.model.sewa import Sewa
 from src.model.status_sewa import StatusSewa
-from src.model.galat import TransaksiTerkunci
+from src.model.traktor import Traktor
 
 
 def buat_sewa() -> Sewa:

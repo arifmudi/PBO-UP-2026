@@ -5,6 +5,7 @@ from datetime import date
 
 from src.model.galat import DataTidakValid
 
+
 @dataclass(frozen=True)
 class PeriodeTugas:
     """Objek nilai periode tugas yang tidak dapat diubah."""

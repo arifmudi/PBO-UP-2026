@@ -1,7 +1,7 @@
 """Model domain: transaksi penyewaan."""
 
-from contextlib import contextmanager
 from collections.abc import Iterator
+from contextlib import contextmanager
 
 from src.model.alat_tani import AlatTani
 from src.model.baris_sewa import BarisSewa

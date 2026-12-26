@@ -6,7 +6,7 @@ class SipalaError(Exception):
 
 
 # Cabang 1: Kesalahan data
-class DataTidakValid(SipalaError, ValueError):
+class DataTidakValid(SipalaError, ValueError):  # noqa: N818
     """Kesalahan akibat data yang tidak valid."""
 
 
@@ -31,7 +31,7 @@ class BarisPendataanRusak(DataTidakValid):
 
 
 # Cabang 2: Pelanggaran aturan usaha
-class AturanUsahaDilanggar(SipalaError):
+class AturanUsahaDilanggar(SipalaError):  # noqa: N818
     """Pelanggaran aturan usaha."""
 
 
@@ -46,7 +46,8 @@ class BatasAlatTerlampaui(AturanUsahaDilanggar):
 class TransaksiTerkunci(AturanUsahaDilanggar):
     """Transaksi sudah terkunci."""
 
-# Hierarki galat Kios berdiri sendiri dan tidak menjadi turunan SipalaError.
+
+# Hierarki galat Kios berdiri sendiri, tidak mewarisi SipalaError.
 class KiosError(Exception):
     """Exception dasar khusus untuk pengelolaan Kios."""
 
@@ -59,25 +60,25 @@ class KiosBusinessError(KiosError):
     """Pelanggaran aturan usaha pada pengelolaan Kios."""
 
 
-class KodeBarangTidakValid(KiosDataError):
+class KodeBarangTidakValid(KiosDataError):  # noqa: N818
     """Kode barang kosong atau tidak sesuai."""
 
 
-class NamaBarangTidakValid(KiosDataError):
+class NamaBarangTidakValid(KiosDataError):  # noqa: N818
     """Nama barang kosong atau tidak sesuai."""
 
 
-class HargaBarangTidakValid(KiosDataError):
+class HargaBarangTidakValid(KiosDataError):  # noqa: N818
     """Harga barang bukan nominal positif yang sah."""
 
 
-class JumlahBarangTidakValid(KiosDataError):
+class JumlahBarangTidakValid(KiosDataError):  # noqa: N818
     """Jumlah barang yang dimasukkan bukan bilangan positif."""
 
 
-class BarangTidakDitemukan(KiosBusinessError):
+class BarangTidakDitemukan(KiosBusinessError):  # noqa: N818
     """Barang yang diminta belum terdaftar di kios."""
 
 
-class StokTidakCukup(KiosBusinessError):
+class StokTidakCukup(KiosBusinessError):  # noqa: N818
     """Stok barang tidak mencukupi jumlah pembelian."""
