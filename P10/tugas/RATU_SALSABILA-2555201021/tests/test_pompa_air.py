@@ -1,8 +1,12 @@
-
 """Pengujian untuk kelas PompaAir."""
 
 import pytest
 
+from src.model.galat import (
+    BarisPendataanRusak,
+    DataTidakValid,
+    TarifTidakValid,
+)
 from src.model.pompa_air import PompaAir
 
 
@@ -38,25 +42,25 @@ def test_pompa_air_dari_baris_csv() -> None:
 
 
 def test_pompa_air_csv_jumlah_kolom_salah_ditolak() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(BarisPendataanRusak):
         PompaAir.dari_baris_csv("PA005;Pompa;50000")
 
 
 def test_pompa_air_csv_tarif_bukan_angka_ditolak() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(TarifTidakValid):
         PompaAir.dari_baris_csv("PA006;Pompa;abc;600")
 
 
 def test_pompa_air_csv_debit_bukan_angka_ditolak() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(BarisPendataanRusak):
         PompaAir.dari_baris_csv("PA007;Pompa;50000;abc")
 
 
 def test_pompa_air_debit_nol_ditolak() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(DataTidakValid):
         PompaAir("PA008", "Pompa", 50_000, 0)
 
 
 def test_pompa_air_debit_negatif_ditolak() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(DataTidakValid):
         PompaAir("PA009", "Pompa", 50_000, -5)

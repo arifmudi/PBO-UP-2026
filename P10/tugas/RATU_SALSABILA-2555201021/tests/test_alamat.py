@@ -1,9 +1,9 @@
-
 """Pengujian objek nilai Alamat."""
 
 import pytest
 
 from src.model.alamat import Alamat
+from src.model.galat import DataTidakValid
 
 
 def test_alamat_dapat_dibuat() -> None:
@@ -36,20 +36,20 @@ def test_alamat_tidak_bisa_diubah() -> None:
 
 
 def test_desa_kosong_ditolak() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(DataTidakValid):
         Alamat("Kumantan", "", "Bangkinang")
 
 
 def test_desa_hanya_spasi_ditolak() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(DataTidakValid):
         Alamat("Kumantan", "   ", "Bangkinang")
 
 
 def test_kecamatan_kosong_ditolak() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(DataTidakValid):
         Alamat("Kumantan", "Kumantan", "")
 
 
 def test_kecamatan_hanya_spasi_ditolak() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(DataTidakValid):
         Alamat("Kumantan", "Kumantan", "   ")

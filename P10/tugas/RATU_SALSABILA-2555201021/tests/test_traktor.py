@@ -1,6 +1,12 @@
+"""Pengujian model Traktor."""
 
 import pytest
 
+from src.model.galat import (
+    BarisPendataanRusak,
+    DataTidakValid,
+    TarifTidakValid,
+)
 from src.model.traktor import Traktor
 
 
@@ -25,25 +31,25 @@ def test_traktor_dari_baris_csv() -> None:
 
 
 def test_traktor_csv_dengan_jumlah_kolom_salah_ditolak() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(BarisPendataanRusak):
         Traktor.dari_baris_csv("TR004;Traktor;50000")
 
 
 def test_traktor_csv_dengan_tarif_bukan_angka_ditolak() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(TarifTidakValid):
         Traktor.dari_baris_csv("TR005;Traktor;abc;20")
 
 
 def test_traktor_csv_dengan_tenaga_kuda_bukan_angka_ditolak() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(BarisPendataanRusak):
         Traktor.dari_baris_csv("TR006;Traktor;50000;abc")
 
 
 def test_traktor_tenaga_kuda_nol_ditolak() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(DataTidakValid):
         Traktor("TR007", "Traktor", 50_000, 0)
 
 
 def test_traktor_tenaga_kuda_negatif_ditolak() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(DataTidakValid):
         Traktor("TR008", "Traktor", 50_000, -5)
