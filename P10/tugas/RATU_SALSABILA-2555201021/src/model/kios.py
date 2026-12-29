@@ -1,16 +1,36 @@
+
 """Model domain: kios penjualan hasil pertanian."""
 
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Final
 
-from .galat import (
-    AturanUsahaDilanggar,
-    BarisPendataanRusak,
-    DataTidakValid,
-    SipalaError,
-    TarifTidakValid,
-)
+class KiosError(Exception):
+    """Induk seluruh galat khusus Kios."""
+
+class DataKiosTidakValid(KiosError, ValueError):
+    """Induk galat akibat data tidak valid."""
+
+class KodeProdukTidakValid(DataKiosTidakValid):
+    """Kode produk tidak valid."""
+
+class NamaProdukTidakValid(DataKiosTidakValid):
+    """Nama produk tidak valid."""
+
+class NilaiProdukTidakValid(DataKiosTidakValid):
+    """Nilai produk tidak valid."""
+
+class TarifKiosTidakValid(DataKiosTidakValid):
+    """Tarif produk tidak valid."""
+
+class BarisKiosRusak(DataKiosTidakValid):
+    """Baris pendataan produk rusak."""
+
+class AturanKiosDilanggar(KiosError):
+    """Induk galat akibat pelanggaran aturan kios."""
+
+class StokTidakMencukupi(AturanKiosDilanggar):
+    """Stok produk tidak mencukupi."""
 
 class Kios:
     """Mewakili produk hasil pertanian yang dijual di kios."""
@@ -32,9 +52,10 @@ class Kios:
     ) -> None:
         """Membuat produk baru setelah memvalidasi seluruh data."""
         if not isinstance(kode, str) or not kode.strip():
-            raise DataTidakValid("Kode produk tidak boleh kosong.")
+            raise KodeProdukTidakValid("Kode produk tidak boleh kosong.")
+
         if not isinstance(nama, str) or not nama.strip():
-            raise DataTidakValid("Nama produk tidak boleh kosong.")
+            raise NamaProdukTidakValid("Nama produk tidak boleh kosong.")
 
         for nilai, nama_nilai in (
             (harga_beli, "Harga beli"),
@@ -42,18 +63,20 @@ class Kios:
             (stok, "Stok"),
         ):
             if isinstance(nilai, bool) or not isinstance(nilai, int):
-                raise DataTidakValid(
+                raise NilaiProdukTidakValid(
                     f"{nama_nilai} harus berupa bilangan bulat."
                 )
 
         if harga_beli < self.HARGA_MINIMUM:
-            raise TarifTidakValid("Harga beli tidak valid.")
+            raise TarifKiosTidakValid("Harga beli tidak valid.")
+
         if not self.harga_jual_wajar(harga_beli, harga_jual):
-            raise TarifTidakValid(
+            raise TarifKiosTidakValid(
                 "Harga jual tidak memenuhi margin minimum."
             )
+
         if stok < self.STOK_MINIMUM:
-            raise DataTidakValid("Stok tidak boleh negatif.")
+            raise NilaiProdukTidakValid("Stok tidak boleh negatif.")
 
         self._kode = kode.strip()
         self._nama = nama.strip()
@@ -110,16 +133,19 @@ class Kios:
     def format_rupiah(nilai: int) -> str:
         """Mengubah angka menjadi format rupiah."""
         if isinstance(nilai, bool) or not isinstance(nilai, int):
-            raise DataTidakValid(
+            raise NilaiProdukTidakValid(
                 "Nilai rupiah harus berupa bilangan bulat."
             )
+
         return "Rp" + f"{nilai:,}".replace(",", ".")
 
     @staticmethod
     def baca_rupiah(teks: str) -> int:
         """Membaca teks harga dalam format rupiah."""
         if not isinstance(teks, str):
-            raise TarifTidakValid("Harga harus ditulis sebagai teks.")
+            raise NilaiProdukTidakValid(
+                "Harga harus ditulis sebagai teks."
+            )
 
         bersih = (
             teks.strip()
@@ -127,10 +153,11 @@ class Kios:
             .replace(".", "")
             .replace(" ", "")
         )
+
         try:
             return int(bersih)
         except ValueError as penyebab:
-            raise TarifTidakValid(
+            raise TarifKiosTidakValid(
                 f"Tarif tidak dapat dibaca dari '{teks}'."
             ) from penyebab
 
@@ -143,15 +170,12 @@ class Kios:
     def dari_baris_csv(cls, baris: str) -> "Kios":
         """Membuat produk dari teks kode;nama;harga_beli;harga_jual;stok."""
         if not isinstance(baris, str):
-            raise BarisPendataanRusak(
-                "Baris pendataan harus berupa teks."
-            )
+            raise BarisKiosRusak("Baris pendataan harus berupa teks.")
 
         bagian = baris.split(cls.PEMISAH_BARIS)
+
         if len(bagian) != 5:
-            raise BarisPendataanRusak(
-                "Baris harus berisi lima bagian."
-            )
+            raise BarisKiosRusak("Baris harus berisi lima bagian.")
 
         kode, nama, beli, jual, stok = (
             item.strip() for item in bagian
@@ -160,7 +184,7 @@ class Kios:
         try:
             jumlah_stok = int(stok)
         except ValueError as penyebab:
-            raise BarisPendataanRusak(
+            raise BarisKiosRusak(
                 "Stok harus berupa bilangan bulat."
             ) from penyebab
 
@@ -175,13 +199,14 @@ class Kios:
     def ubah_stok(self, perubahan: int) -> None:
         """Mengubah stok jika jumlahnya tetap memenuhi aturan."""
         if isinstance(perubahan, bool) or not isinstance(perubahan, int):
-            raise DataTidakValid(
+            raise NilaiProdukTidakValid(
                 "Perubahan stok harus berupa bilangan bulat."
             )
 
         stok_baru = self._stok + perubahan
+
         if stok_baru < self.STOK_MINIMUM:
-            raise AturanUsahaDilanggar("Stok tidak mencukupi.")
+            raise StokTidakMencukupi("Stok tidak mencukupi.")
 
         self._stok = stok_baru
 
@@ -189,6 +214,7 @@ class Kios:
     def transaksi_stok(self) -> Iterator["Kios"]:
         """Mengembalikan stok semula jika transaksi gagal."""
         stok_semula = self._stok
+
         try:
             yield self
         except Exception:
@@ -211,14 +237,30 @@ class Kios:
             f"{self._stok:>8}"
         )
 
-def terjemahkan_galat(galat: SipalaError) -> str:
+def terjemahkan_galat(galat: KiosError) -> str:
     """Mengubah galat menjadi pesan yang mudah dipahami pemilik kios."""
-    if isinstance(galat, TarifTidakValid):
+    if isinstance(galat, TarifKiosTidakValid):
         return "Tarif tidak valid. Periksa kembali harga produk."
-    if isinstance(galat, BarisPendataanRusak):
+
+    if isinstance(galat, BarisKiosRusak):
         return "Data produk tidak terbaca. Periksa format pendataan."
-    if isinstance(galat, DataTidakValid):
-        return "Data yang dimasukkan tidak valid. Silakan periksa kembali."
-    if isinstance(galat, AturanUsahaDilanggar):
+
+    if isinstance(galat, KodeProdukTidakValid):
+        return "Kode produk tidak valid. Periksa kembali kode."
+
+    if isinstance(galat, NamaProdukTidakValid):
+        return "Nama produk tidak valid. Periksa kembali nama."
+
+    if isinstance(galat, StokTidakMencukupi):
         return f"Transaksi tidak diizinkan: {galat}"
+
+    if isinstance(galat, NilaiProdukTidakValid):
+        return "Nilai produk tidak valid. Silakan periksa kembali."
+
+    if isinstance(galat, DataKiosTidakValid):
+        return "Data kios tidak valid. Periksa kembali masukan."
+
+    if isinstance(galat, AturanKiosDilanggar):
+        return f"Transaksi tidak diizinkan: {galat}"
+
     return "Terjadi kesalahan pada kios. Hubungi pengelola."
